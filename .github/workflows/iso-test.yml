@@ -36,6 +36,9 @@ jobs:
     if: needs.find.outputs.run != ''
     runs-on: ubuntu-latest
     timeout-minutes: 100
+    permissions:
+      contents: write # only to save the results in the test-tour and test-install branches
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -56,9 +59,13 @@ jobs:
           path: iso
       - name: Test
         run: ls -lhR iso && sudo python3 -I installer/test/vm.py ${{ matrix.part }} "$(find iso -name '*.iso' -type f)" "$PWD/vm"
-      - name: Upload screenshots and logs
+      - name: Save screenshots and logs
         if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-${{ matrix.part }}
-          path: vm/results
+        env:
+          BRANCH: test-${{ matrix.part }}
+          TOKEN: ${{ github.token }}
+        run: |
+          sudo chown -R "$USER" vm/results && cd vm/results && ls -l
+          git init -q -b "$BRANCH" && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Results of run $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "$BRANCH"
