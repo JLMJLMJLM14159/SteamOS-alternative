@@ -2,14 +2,14 @@ name: Build image
 
 on:
   push:
-    branches: [main]
+    branches: [main, start-logo]
     paths: [menu/**, screenshot/**, settings/**, library/**, log/**, bigscreen-patch/**, theme/**, image/**, .github/workflows/image.yml]
   schedule:
     - cron: "17 13 * * 6" # weekly, to pick up Bazzite's updates
   workflow_dispatch:
 
 concurrency:
-  group: image
+  group: image-${{ github.ref_name }}
   cancel-in-progress: true
 
 permissions:
@@ -40,7 +40,26 @@ jobs:
             --build-arg "BASE=$BASE" --build-arg "FEDORA=$fedora" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             -t "$image:latest" -t "$image:$(date -u +%Y%m%d)" .
+      # An update that can't start never reaches anyone.
+      - name: Start it on a virtual computer
+        run: |
+          sudo apt-get -q update >/dev/null
+          sudo apt-get -qy install qemu-system-x86 ovmf imagemagick >/dev/null
+          mkdir -p vm && truncate -s 60G vm/disk.img
+          sudo podman run --rm --privileged --pid=host --security-opt label=disable \
+            -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v "$PWD/vm:/vm" "$IMAGE:latest" \
+            bootc install to-disk --generic-image --via-loopback --disable-selinux --skip-fetch-check --filesystem btrfs --karg quiet --karg rhgb /vm/disk.img
+          sudo python3 -I image/test/boot.py vm/disk.img vm/results
+      - name: Save screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: start-up
+          path: vm/results/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Publish
+        if: github.ref == 'refs/heads/main'
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

@@ -50,7 +50,7 @@ RUN set -eu; \
     sh /tmp/theme/install.sh /usr/lib64/qt6/qml; \
     sh /tmp/vivid/install.sh; \
     LANG=C.UTF-8 sh /tmp/session/install.sh /usr/bin/plasma-bigscreen-common-env; \
-    rm -r /tmp/bigscreen-patch /tmp/theme /tmp/session /tmp/vivid; \
+    rm -r /tmp/bigscreen-patch /tmp/theme /tmp/session; \
     session=$(basename "$(ls /usr/share/wayland-sessions/*bigscreen*.desktop | head -n1)"); test -n "$session"; \
     login=/usr/lib/plasmalogin/defaults.conf; grep -qx '\[Greeter\]' "$login"; \
     sed -i -e '/^PreselectedSession=/d' -e "s/^\[Greeter\]\$/&\nPreselectedSession=$session/" "$login"; \
@@ -61,4 +61,6 @@ RUN set -eu; \
     pages=$(find /usr/lib64 -name "kcm_console_*.so"); test "$(echo "$pages" | wc -l)" -eq 8; \
     if ldd /usr/bin/console-menu /usr/bin/console-screenshot /usr/libexec/console-login-greeter $pages | grep 'not found'; then exit 1; fi; \
     test -e /usr/lib/systemd/user/console-menu.service; \
+    sh /tmp/vivid/start-logo.sh; \
+    rm -r /tmp/vivid; \
     bootc container lint
