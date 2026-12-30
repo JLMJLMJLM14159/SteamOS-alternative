@@ -227,11 +227,17 @@ in Bigscreen's style. Sketch, which may change: `sketches/side-menu.png`.
   (`sketches/side-menu-close-game.png`). There is no close-app button shortcut
 - Closing sends a normal close request, like clicking a window's X, so the game can save and exit. The menu
   never force-quits anything by itself
-- Other open apps
+- Open apps: anything with a window, including minimized ones
+- In the background: apps with a tray icon but no window, then apps still running with neither. System
+  services are left out
+- Every app row has a small ✕ (normal close) and a red force-quit button; the current game has force quit
+  too. Force quit always asks first (`sketches/side-menu-force-quit.png`)
+- Force quit must stop only the chosen app, for example a Steam game without stopping Steam
 - Home, Library and Settings
 - Volume and brightness
 
-**Passes when:** it opens over a game, every item works by controller, keyboard, mouse and touch, and
+**Passes when:** it opens over a game, apps appear under the right heading, force quit stops only the
+chosen app, every item works by controller, keyboard, mouse and touch, and
 closing it returns to the game. Controls your hardware lacks are hidden.
 
 **Undo:** switch back to Bigscreen's own menu.
