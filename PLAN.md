@@ -223,7 +223,8 @@ Replace Bigscreen's basic left-side menu with our own, opened by the same Home b
 in Bigscreen's style. Sketch, which may change: `sketches/side-menu.png`.
 
 - Time, Wi-Fi, battery and power
-- Current game, time played, resume and close
+- Current game, time played, resume and close. Close game asks first, with Cancel selected by default
+  (`sketches/side-menu-close-game.png`). There is no close-app button shortcut
 - Other open apps
 - Home, Library and Settings
 - Volume and brightness
