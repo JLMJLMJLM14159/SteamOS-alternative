@@ -46,6 +46,7 @@ COPY image/session/ /tmp/session/
 COPY image/vivid/ /tmp/vivid/
 # Each check stops the build, so a broken image is never published and the laptop keeps the last good one.
 RUN set -eu; \
+    sh /tmp/vivid/trim.sh; \
     python3 -I /tmp/bigscreen-patch/apply.py /usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui; \
     sh /tmp/theme/install.sh /usr/lib64/qt6/qml; \
     sh /tmp/vivid/install.sh; \
