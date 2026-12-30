@@ -190,13 +190,11 @@ The system will be called **Vivid**. Nothing here gets built until you explicitl
    - Settings: Automatic (default), Always, Never.
    - *Check:* the login and lock screens follow the same rule, so you can always type your password.
 
-**Fix first: the side menu quits by itself.** Cause found, fix not built. Starting something from the menu (Settings, or
+**Fixed: the side menu quit by itself.** Starting something from the menu (Settings, or
 an app from the Library or background list) uses a short KDE job. When it ends while the menu is hidden, Qt thinks the
 program is finished and quits it. It counts as a normal exit, so the service doesn't restart it or save a log.
-- Fix: `QCoreApplication::setQuitLockEnabled(false)` in `menu/src/main.cpp`. Tried on a running copy: stayed up 3 out
-  of 3 times, where it quit before.
-- Also: restart the menu after *any* exit that wasn't asked for, and log what gets started from it.
-- Test: open Settings from the menu, wait, and check the menu is still running.
+- Fixed with `setQuitLockEnabled(false)` in `menu/src/main.cpp`. The same steps no longer make it quit.
+- Still planned: restart the menu after *any* exit that wasn't asked for, and log what gets started from it.
 - First reported when using Btrfs Assistant. Opening that app by itself didn't cause it in testing, so recheck it after
   the fix.
 - Small log fixes: it lists the VM's "spice vdagent tablet" as a controller, and looks for the wrong name for KIO.

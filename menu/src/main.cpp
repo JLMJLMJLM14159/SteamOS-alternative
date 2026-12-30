@@ -39,6 +39,8 @@ int main(int argc, char **argv)
     app.setApplicationName(u"console-menu"_s);
     app.setDesktopFileName(u"org.consolesession.menu"_s);
     app.setQuitOnLastWindowClosed(false);
+    // KDE's launch jobs hold a "quit lock". When one finishes while the menu is hidden, Qt would quit us.
+    app.setQuitLockEnabled(false);
 
     QCommandLineParser parser;
     parser.addHelpOption();
