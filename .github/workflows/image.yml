@@ -31,7 +31,7 @@ jobs:
           df -h /
       - name: Build
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          image=ghcr.io/jlmjlmjlm14159/steamos-alternative # installed systems look here, whatever the repository is called
           echo "IMAGE=$image" >> "$GITHUB_ENV"
           sudo podman pull --quiet "$BASE"
           fedora=$(sudo podman run --rm "$BASE" rpm -E %fedora)

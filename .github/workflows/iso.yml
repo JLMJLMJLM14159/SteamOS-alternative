@@ -53,7 +53,7 @@ jobs:
         run: |
           sudo env TMPDIR=/work/tmp podman build --cap-add sys_admin --security-opt label=disable \
             --build-arg "BASE_IMAGE=$LIVE" \
-            --build-arg "INSTALL_IMAGE_PAYLOAD=ghcr.io/${GITHUB_REPOSITORY,,}:latest" \
+            --build-arg "INSTALL_IMAGE_PAYLOAD=ghcr.io/jlmjlmjlm14159/steamos-alternative:latest" \
             --build-arg FLATPAK_DIR_SHORTNAME=kde_flatpaks \
             -t localhost/live:latest /tmp/bazzite/installer
           df -h /work

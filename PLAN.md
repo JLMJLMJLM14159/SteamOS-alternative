@@ -216,7 +216,7 @@ program is finished and quits it. It counts as a normal exit, so the service doe
 
 **Stays as Bazzite:** the hidden system ID and file names (updates and the installer rely on them), the
 `universalblue` Secure Boot password (it belongs to their signed kernel), and the download address
-`steamos-alternative` (changing it would cut installed systems off from updates). The About page credits Bazzite.
+`steamos-alternative` (changing it would cut installed systems off from updates, so the builds have it written in). The About page credits Bazzite.
 
 ## Decide after the first laptop test
 

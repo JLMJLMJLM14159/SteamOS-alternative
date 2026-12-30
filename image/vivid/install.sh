@@ -4,7 +4,7 @@
 # Not changed: ID=bazzite and file names, which updates and the installer rely on.
 set -eu
 here=$(dirname "$(readlink -f "$0")")
-site=https://github.com/JLMJLMJLM14159/steamos-alternative
+site=https://github.com/JLMJLMJLM14159/Vivid
 share=/usr/share
 places=$share/icons/hicolor/scalable/places
 
