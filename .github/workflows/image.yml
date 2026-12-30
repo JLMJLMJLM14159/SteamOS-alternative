@@ -3,7 +3,7 @@ name: Build image
 on:
   push:
     branches: [main]
-    paths: [menu/**, screenshot/**, settings/**, library/**, bigscreen-patch/**, image/**, .github/workflows/image.yml]
+    paths: [menu/**, screenshot/**, settings/**, library/**, log/**, bigscreen-patch/**, image/**, .github/workflows/image.yml]
   schedule:
     - cron: "17 13 * * 6" # weekly, to pick up Bazzite's updates
   workflow_dispatch:

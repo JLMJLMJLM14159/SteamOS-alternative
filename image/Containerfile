@@ -17,18 +17,20 @@ RUN cmake -S /src/menu -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INS
     && QT_QPA_PLATFORM=offscreen ctest --test-dir /build --output-on-failure \
     && python3 /src/library/tests/test_library.py \
     && DESTDIR=/out cmake --install /build \
-    && install -Dm755 /src/library/console-library /out/usr/bin/console-library
+    && install -Dm755 /src/library/console-library /out/usr/bin/console-library \
+    && install -Dm755 /src/log/console-log /out/usr/bin/console-log \
+    && install -Dm644 /src/log/console-log.service /out/usr/lib/systemd/user/console-log.service
 
 # 2. Add Bigscreen and our programs to Bazzite.
 FROM ${BASE}
 RUN dnf5 -y install plasma-bigscreen layer-shell-qt && dnf5 clean all && rm -rf /var/lib/dnf /var/cache/* /var/log/dnf*
 COPY --from=build /out/usr/ /usr/
 COPY image/files/ /
-COPY bigscreen-patch/apply.py /tmp/apply.py
+COPY bigscreen-patch/ /tmp/bigscreen-patch/
 # Each check stops the build, so a broken image is never published and the laptop keeps the last good one.
 RUN set -eu; \
-    python3 -I /tmp/apply.py /usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui; \
-    rm /tmp/apply.py; \
+    python3 -I /tmp/bigscreen-patch/apply.py /usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui; \
+    rm -r /tmp/bigscreen-patch; \
     QT_QPA_PLATFORM=offscreen console-menu --help >/dev/null; \
     page=$(find /usr/lib64 -name kcm_console_notifications.so); test -n "$page"; \
     if ldd /usr/bin/console-menu /usr/bin/console-screenshot "$page" | grep 'not found'; then exit 1; fi; \

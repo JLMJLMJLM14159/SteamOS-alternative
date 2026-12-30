@@ -6,6 +6,7 @@
 #include "system.h"
 
 #include <QCommandLineParser>
+#include <QFile>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -78,5 +79,13 @@ int main(int argc, char **argv)
     if (!notifications.start()) {
         qWarning("Another program already shows notifications, so the side menu won't.");
     }
+    QFile failed(qEnvironmentVariable("XDG_RUNTIME_DIR") + u"/console-menu-failed"_s);
+    if (failed.open(QIODevice::ReadOnly)) {
+        const QString name = QString::fromUtf8(failed.readAll());
+        failed.remove();
+        notifications.Notify(u"Side menu"_s, 0, u"dialog-warning"_s, u"The menu crashed and restarted"_s,
+                             u"Log saved: Side menu logs/"_s + name, {}, {{u"urgency"_s, 2}}, -1); // urgent ones stay up for longer
+    }
+    qInfo("Side menu started");
     return app.exec();
 }

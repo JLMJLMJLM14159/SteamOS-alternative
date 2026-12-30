@@ -9,7 +9,8 @@ Status: built, and tested in the cloud. Next is the first laptop test: [Stage 0]
 | `library/` | Makes Library entries for Steam games and Minecraft packs |
 | `screenshot/` | Screenshot app |
 | `settings/` | Notifications page in Settings |
-| `bigscreen-patch/` | Makes Bigscreen's Home button open our menu, with its own menu as the fallback |
+| `bigscreen-patch/` | Makes Bigscreen's Home button open our menu instead of its own |
+| `log/` | Saves a log when the menu crashes or freezes |
 | `image/` | Our Bazzite version, built by GitHub |
 
 ## Goal
@@ -97,7 +98,7 @@ Tested in real Bigscreen 6.7.5 on a virtual screen:
 | Force quit stops the whole app and nothing else | Passed |
 | Red rows, notification cards, sound page, music buttons, Library, Settings page | Passed |
 | Screenshot: copy, save, not covering the game | Passed, with a stand-in picture |
-| Bigscreen's own menu takes over if ours stops | Passed |
+| If the menu crashes or freezes, a message says so, a log is saved and it can be restarted | Passed, with a stand-in for the system's service manager |
 | Alt+Tab goes back to the desktop, even after a crash | Passed |
 
 Not tested: a real controller, Steam, Minecraft, Bazzite, sleep, battery, Wi-Fi and brightness, and the GitHub build.
@@ -310,7 +311,7 @@ in Bigscreen's style. Sketch, which may change: `sketches/side-menu.png`.
 chosen app, every item works by controller, keyboard, mouse and touch, and
 closing it returns to the game. Controls your hardware lacks are hidden.
 
-**Undo:** switch back to Bigscreen's own menu.
+**Undo:** switch back to normal Bazzite, or pick the previous version in the boot menu.
 
 ### Stage 5: Everyday use
 

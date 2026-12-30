@@ -1,0 +1,6 @@
+[Unit]
+Description=Save a log about the side menu
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/console-log

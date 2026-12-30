@@ -4,37 +4,35 @@
 
 Usage: apply.py FOLDER   (the homescreen package's contents/ui folder)
 
-Bigscreen keeps its own menu as a fallback: it opens whenever ours isn't running.
+Bigscreen's own menu no longer opens. If ours isn't working, SideMenuProblem.qml says so and has a log saved.
 Stops without changing anything if Bigscreen's files no longer look as expected.
 """
 import re
+import shutil
 import sys
 from pathlib import Path
 
 HELPER = """
-    // console-session: use our side menu when it is running
+    // console-session: our side menu replaces Bigscreen's
     DBus.DBusServiceWatcher {
         id: sideMenuWatcher
         busType: DBus.BusType.Session
         watchedService: "org.consolesession.Menu"
     }
-    function callSideMenu(): bool {
-        if (sideMenuWatcher.registered) {
-            DBus.SessionBus.asyncCall({
-                "service": "org.consolesession.Menu",
-                "path": "/Menu",
-                "iface": "org.consolesession.Menu",
-                "member": "Home"
-            });
-        }
-        return sideMenuWatcher.registered;
+    SideMenuProblem {
+        id: sideMenuProblem
+        running: sideMenuWatcher.registered
+        onHomeRequested: tasksModel.minimizeAllTasks()
+    }
+    function openSideMenu() {
+        sideMenuProblem.pressHome();
     }
 
 """
 
 
-def guard(indent, call):
-    return f"{indent}if ({call}) {{\n{indent}    return;\n{indent}}}\n"
+def instead(indent, call):
+    return f"{indent}{call};\n{indent}return;\n"
 
 
 IN_FUNCTION, IN_CONNECTION = " " * 8, " " * 12
@@ -43,15 +41,15 @@ IN_FUNCTION, IN_CONNECTION = " " * 8, " " * 12
 CHANGES = {
     "main.qml": [
         ("import org.kde.plasma.plasmoid\n", "", "import org.kde.plasma.workspace.dbus as DBus\n"),
-        ("    function activateHome() {\n", HELPER, guard(IN_FUNCTION, "root.callSideMenu()")),
-        (re.compile(r"^    \w+\.BackHandler\.onActivated: \{\n", re.M), "", guard(IN_FUNCTION, "root.callSideMenu()")),
-        ("        function onOpenTasksRequested() {\n", "", guard(IN_CONNECTION, "root.callSideMenu()")),
-        ("        function onOpenHomeOverlayRequested() {\n", "", guard(IN_CONNECTION, "root.callSideMenu()")),
-        ("        id: homeOverlayWindow\n", "", "        openSideMenu: () => root.callSideMenu()\n"),
+        ("    function activateHome() {\n", HELPER, instead(IN_FUNCTION, "root.openSideMenu()")),
+        (re.compile(r"^    \w+\.BackHandler\.onActivated: \{\n", re.M), "", instead(IN_FUNCTION, "root.openSideMenu()")),
+        ("        function onOpenTasksRequested() {\n", "", instead(IN_CONNECTION, "root.openSideMenu()")),
+        ("        function onOpenHomeOverlayRequested() {\n", "", instead(IN_CONNECTION, "root.openSideMenu()")),
+        ("        id: homeOverlayWindow\n", "", "        openSideMenu: () => root.openSideMenu()\n"),
     ],
     "homeoverlay/HomeOverlayWindow.qml": [
-        ("    id: window\n", "", "    property var openSideMenu: () => false\n"),
-        ("        function onToggleHomeOverlay() {\n", "", guard(IN_CONNECTION, "window.openSideMenu()")),
+        ("    id: window\n", "", "    property var openSideMenu: () => {}\n"),
+        ("        function onToggleHomeOverlay() {\n", "", instead(IN_CONNECTION, "window.openSideMenu()")),
     ],
 }
 
@@ -60,10 +58,13 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     folder = Path(sys.argv[1])
+    message = Path(__file__).with_name("SideMenuProblem.qml")
+    if not message.is_file():
+        sys.exit(f"{message} is missing; nothing done")
     results = {}
     for name, edits in CHANGES.items():
         text = (folder / name).read_text("utf-8")
-        if "callSideMenu" in text or "openSideMenu" in text:
+        if "openSideMenu" in text:
             sys.exit(f"{name} is already changed; nothing done")
         for line, before, after in edits:
             found = re.findall(line, text) if isinstance(line, re.Pattern) else [line] * text.count(line)
@@ -73,6 +74,7 @@ def main():
         results[name] = text
     for name, text in results.items():
         (folder / name).write_text(text, "utf-8")
+    shutil.copy(message, folder / message.name)
     print("Bigscreen now uses the side menu.")
 
 

@@ -161,6 +161,7 @@ void Menu::show(const QString &page)
         m_system->setActive(true);
         m_gamepad.takeOver();
         m_visible = true;
+        qInfo() << "Opened" << page << "over" << m_apps->currentKey();
         setPage(page);
         Q_EMIT visibleChanged();
     } else {
@@ -174,6 +175,7 @@ void Menu::close(bool backToApp)
         return;
     }
     m_visible = false;
+    qInfo() << "Closed";
     m_backgroundTimer.stop();
     m_system->setActive(false);
     m_gamepad.giveBack();

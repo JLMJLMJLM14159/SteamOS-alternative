@@ -1,0 +1,93 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Save a log about the side menu that you can hand to someone.
+
+Usage: console-log              save a log now
+       console-log --after-stop  used by the menu's service: saves one only if the menu failed
+
+Logs go in "Side menu logs" in your home folder. Only the newest 10 are kept.
+Your user name and computer name are taken out.
+"""
+import getpass
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+KEEP = 10
+
+
+def run(*command, timeout=8):
+    try:
+        done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
+                              stdin=subprocess.DEVNULL, env={**os.environ, "SYSTEMD_PAGER": "", "SYSTEMD_COLORS": "0"})
+        return done.stdout.decode("utf-8", "replace").strip() or "(nothing)"
+    except (OSError, subprocess.TimeoutExpired) as problem:
+        return f"(couldn't run {command[0]}: {problem.__class__.__name__})"
+
+
+def crash_details(expected):
+    """The crash report can arrive a moment after the crash."""
+    for attempt in range(6 if expected else 1):
+        report = run("coredumpctl", "info", "--no-pager", "-1", "--since=-5min", "/usr/bin/console-menu")
+        if "Stack trace" in report or not expected:
+            break
+        time.sleep(1)
+    return report
+
+
+def private(text):
+    text = text.replace(str(Path.home()), "~")
+    for word, stand_in in ((getpass.getuser(), "USER"), (socket.gethostname(), "COMPUTER")):
+        if len(word) > 2:
+            text = re.sub(rf"(?<![\w-]){re.escape(word)}(?![\w-])", stand_in, text)
+    return text
+
+
+def controllers():
+    names = []
+    try:
+        for block in Path("/proc/bus/input/devices").read_text("utf-8", "replace").split("\n\n"):
+            if re.search(r"H: Handlers=.*\bjs\d", block):
+                names.append(re.search(r'N: Name="(.*)"', block).group(1))
+    except (OSError, AttributeError):
+        pass
+    return "\n".join(names) or "(none)"
+
+
+def main():
+    after_stop = sys.argv[1:] == ["--after-stop"]
+    if sys.argv[1:] and not after_stop:
+        sys.exit(__doc__)
+    result = os.environ.get("SERVICE_RESULT", "")
+    if after_stop and result in ("", "success"):
+        return
+    why = f"The side menu stopped: {result}, {os.environ.get('EXIT_CODE')} {os.environ.get('EXIT_STATUS')}" if after_stop else "Saved on request"
+    sections = {
+        "Why this was saved": why,
+        "Menu's messages": run("journalctl", "--user", "-b", "-u", "console-menu.service", "-n", "400", "--no-pager", "--no-hostname", "-o", "short-precise"),
+        "Crash details": crash_details(result == "core-dump"),
+        "Menu's service": run("systemctl", "--user", "status", "console-menu.service", "--no-pager", "-n", "0"),
+        "Bigscreen's messages": run("journalctl", "--user", "-b", "-u", "plasma-plasmashell.service", "-p", "warning", "-n", "80", "--no-pager", "--no-hostname"),
+        "Versions": run("rpm", "-q", "plasma-bigscreen", "plasma-workspace", "kwin", "qt6-qtbase", "layer-shell-qt", "kf6-kio", "kernel") + "\n"
+        + run("grep", "-E", "^(PRETTY_NAME|OSTREE_VERSION|IMAGE_VERSION)=", "/etc/os-release"),
+        "Controllers": controllers(),
+        "Is Steam running": "yes" if run("pgrep", "-x", "steam") != "(nothing)" else "no",
+        "Our settings": run("cat", str(Path.home() / ".config/console-sessionrc")),
+    }
+    folder = Path.home() / "Side menu logs"
+    folder.mkdir(exist_ok=True)
+    path = folder / time.strftime("%Y-%m-%d %H.%M.%S.txt")
+    path.write_text(private("\n\n".join(f"=== {title} ===\n{text}" for title, text in sections.items())) + "\n", "utf-8")
+    for old in sorted(folder.glob("[0-9]*-[0-9]*-[0-9]* *.txt"))[:-KEEP]:
+        old.unlink()
+    if after_stop and "XDG_RUNTIME_DIR" in os.environ:
+        # The menu shows this as a card once it is back.
+        (Path(os.environ["XDG_RUNTIME_DIR"]) / "console-menu-failed").write_text(path.name, "utf-8")
+    print(f"Saved: {path}")
+
+
+main()

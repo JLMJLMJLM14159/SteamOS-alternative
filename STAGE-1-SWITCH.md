@@ -48,12 +48,16 @@ Please check these, because I couldn't test them without your laptop:
 - [ ] Discord turns red and shows a card when someone messages you
 - [ ] Sleep and wake work
 
-For anything that fails, send me this. It only reads our program's messages, but look through it before you
-send it, because it can contain app names:
+For anything that fails, save a log straight afterwards and send me the newest file in the **Side menu logs**
+folder in your home folder:
 
 ```bash
-journalctl --user -b -u console-menu --no-pager
+console-log
 ```
+
+If the menu crashes or freezes, this happens by itself: it restarts and shows a card with the log's name, or pressing
+Home shows a message with a **Restart the menu** button. Your user name and computer name are taken out of the
+log, but it can contain app names and controller names, so look through it before you send it.
 
 ## If something goes wrong
 
@@ -69,10 +73,10 @@ Turn it back on:
 kwriteconfig6 --file console-sessionrc --group General --key ControllerHelper --type bool true
 ```
 
-**The side menu misbehaves.** Stop it until the next login. Bigscreen's own menu takes over:
+**The side menu misbehaves.** Save a log as above, then restart it:
 
 ```bash
-systemctl --user stop console-menu
+systemctl --user restart console-menu
 ```
 
 **The screen is unusable.** Log out and pick **Plasma** instead of Plasma Bigscreen at the login screen.
