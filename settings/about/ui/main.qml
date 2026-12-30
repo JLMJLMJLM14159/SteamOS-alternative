@@ -12,7 +12,7 @@ SettingsPage {
         enabled: kcm.available
         icon.name: "system-software-update-symbolic"
         text: kcm.busy ? "Working…" : "Update now"
-        description: "The system and your apps. Bazzite also does this by itself"
+        description: "The system and your apps. This also happens by itself"
         onClicked: kcm.update()
     }
     Bigscreen.ButtonDelegate {
@@ -35,7 +35,7 @@ SettingsPage {
             root.sure = !root.sure
         }
     }
-    SettingsNote { visible: text.length > 0; text: kcm.status || (kcm.available ? "" : "Updates only work on Bazzite.") }
+    SettingsNote { visible: text.length > 0; text: kcm.status || (kcm.available ? "" : "Updates only work on an installed Vivid system.") }
     SettingsHeading { text: "This computer" }
     Repeater {
         model: kcm.facts

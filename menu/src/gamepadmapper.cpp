@@ -87,6 +87,14 @@ std::optional<GamepadMapper::Action> GamepadMapper::handle(const input_event &ev
         return Accept;
     case BTN_EAST:
         return Back;
+    case BTN_NORTH:
+        return m_northOnTop ? Search : Pin;
+    case BTN_WEST:
+        return m_northOnTop ? Pin : Search;
+    case BTN_TL:
+        return PreviousTab;
+    case BTN_TR:
+        return NextTab;
     case BTN_MODE:
         return Home;
     }

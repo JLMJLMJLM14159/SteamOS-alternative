@@ -36,6 +36,7 @@ public:
         if (!m_version.isEmpty()) {
             result << row(u"Version"_s, m_version);
         }
+        result << row(u"Built on"_s, u"Bazzite, Fedora and KDE Plasma"_s);
         result << row(u"Kernel"_s, QSysInfo::kernelVersion());
         const auto first = [](const QString &path, const QString &pattern) {
             QFile file(path);

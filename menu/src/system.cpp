@@ -1,11 +1,22 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "system.h"
 
+#include <KConfigGroup>
+#include <KSharedConfig>
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QDBusVariant>
+#include <QDir>
+#include <QFile>
+#include <QLocale>
+#include <QStorageInfo>
+
+#include <fcntl.h>
+#include <linux/rfkill.h>
+#include <unistd.h>
 
 #include <memory>
 
@@ -65,6 +76,9 @@ void System::refresh()
             [this](const QVariantMap &info) {
                 const QString type = info.value(u"PrimaryConnectionType"_s).toString();
                 m_network = info.isEmpty() ? QString() : info.value(u"State"_s).toUInt() < 50 ? u"offline"_s : type.contains("wireless"_L1) ? u"wifi"_s : u"wired"_s;
+                static const QDir cards(u"/sys/class/ieee80211"_s);
+                const bool usable = info.value(u"WirelessHardwareEnabled"_s).toBool() && !cards.entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty();
+                m_wifi = usable ? info.value(u"WirelessEnabled"_s).toInt() : -1;
                 Q_EMIT changed();
             });
     auto *hibernate = new QDBusPendingCallWatcher(
@@ -76,8 +90,86 @@ void System::refresh()
         m_canHibernate = !reply.isError() && (reply.value() == "yes"_L1 || reply.value() == "challenge"_L1);
         Q_EMIT changed();
     });
+    refreshBluetooth();
+    refreshStorage();
     refreshBrightness();
     refreshMusic();
+}
+
+void System::refreshBluetooth()
+{
+    const QStringList adapters = QDir(u"/sys/class/bluetooth"_s).entryList({u"hci?"_s, u"hci??"_s});
+    if (adapters.isEmpty()) {
+        m_bluetooth = -1;
+        return;
+    }
+    m_adapter = u"/org/bluez/"_s + adapters.first();
+    readAll(this, QDBusConnection::systemBus(), u"org.bluez"_s, m_adapter, u"org.bluez.Adapter1"_s, [this](const QVariantMap &info) {
+        m_bluetooth = info.value(u"Powered"_s).toBool();
+        Q_EMIT changed();
+    });
+}
+
+void System::refreshStorage()
+{
+    const QStorageInfo home(QDir::homePath());
+    const qint64 free = home.bytesAvailable();
+    m_freeSpace = home.isValid() ? QLocale().formattedDataSize(free, free < 10'000'000'000 ? 1 : 0, QLocale::DataSizeSIFormat) : QString();
+    m_spaceLow = home.isValid() && (free < 10'000'000'000 || free < home.bytesTotal() / 20);
+    m_updateReady = QFile::exists(u"/run/ostree/staged-deployment"_s); // waiting for a restart
+    Q_EMIT changed();
+}
+
+void System::toggleWifi()
+{
+    m_wifi = m_wifi == 1 ? 0 : 1;
+    send(QDBusConnection::systemBus(), u"org.freedesktop.NetworkManager"_s, u"/org/freedesktop/NetworkManager"_s, u"org.freedesktop.DBus.Properties"_s, u"Set"_s,
+         {u"org.freedesktop.NetworkManager"_s, u"WirelessEnabled"_s, QVariant::fromValue(QDBusVariant(m_wifi == 1))});
+    Q_EMIT changed();
+}
+
+void System::toggleBluetooth()
+{
+    const bool on = m_bluetooth != 1;
+    m_bluetooth = on;
+    int wait = 0;
+    // It can also be blocked, such as by flight mode. BlueZ can't switch it on until that's lifted.
+    if (const int fd = on ? open("/dev/rfkill", O_WRONLY | O_CLOEXEC) : -1; fd >= 0) {
+        rfkill_event event = {};
+        event.type = RFKILL_TYPE_BLUETOOTH;
+        event.op = RFKILL_OP_CHANGE_ALL;
+        [[maybe_unused]] const ssize_t written = write(fd, &event, RFKILL_EVENT_SIZE_V1);
+        close(fd);
+        wait = 500;
+    }
+    QTimer::singleShot(wait, this, [this, on] {
+        send(QDBusConnection::systemBus(), u"org.bluez"_s, m_adapter, u"org.freedesktop.DBus.Properties"_s, u"Set"_s,
+             {u"org.bluez.Adapter1"_s, u"Powered"_s, QVariant::fromValue(QDBusVariant(on))});
+    });
+    Q_EMIT changed();
+}
+
+static KConfigGroup nightColour()
+{
+    return KSharedConfig::openConfig(u"kwinrc"_s)->group(u"NightColor"_s);
+}
+
+bool System::nightLight() const
+{
+    return nightColour().readEntry("Active", false);
+}
+
+bool System::nightLightWaits() const
+{
+    return nightLight() && nightColour().readEntry("Mode", u"DarkLight"_s) != "Constant"_L1;
+}
+
+void System::toggleNightLight()
+{
+    KConfigGroup group = nightColour();
+    group.writeEntry("Active", !nightLight(), KConfigGroup::Notify);
+    group.sync();
+    Q_EMIT changed();
 }
 
 void System::refreshBrightness()

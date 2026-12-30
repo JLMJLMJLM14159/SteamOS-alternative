@@ -51,6 +51,7 @@ public:
 
     Q_INVOKABLE void activate(const QString &key);
     Q_INVOKABLE void close(const QString &key);
+    void activateOrLaunch(const KService::Ptr &service);
     Q_INVOKABLE bool forceQuit(const QString &key);
     Q_INVOKABLE void showHome();
 

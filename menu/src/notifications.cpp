@@ -47,8 +47,24 @@ QString Notifications::plainText(QString text)
         .replace("&apos;"_L1, "'"_L1).replace("&amp;"_L1, "&"_L1).trimmed();
 }
 
+bool Notifications::quiet() const
+{
+    return config(u"Notifications"_s).readEntry("DoNotDisturb", false);
+}
+
+void Notifications::setQuiet(bool quiet)
+{
+    KConfigGroup group = config(u"Notifications"_s);
+    group.writeEntry("DoNotDisturb", quiet);
+    group.sync();
+    Q_EMIT quietChanged();
+}
+
 bool Notifications::popupAllowed(const QString &key) const
 {
+    if (quiet()) {
+        return false;
+    }
     const KConfigGroup general = config(u"Notifications"_s);
     const bool now = m_apps->currentIsGame() ? general.readEntry("PopupsInGames", true) : general.readEntry("PopupsOutsideGames", true);
     return now && (key.isEmpty() || config(u"Notification Apps"_s).readEntry(key, true));
@@ -189,7 +205,8 @@ QString Notifications::settingsJson() const
     for (const AppEntry &entry : std::as_const(sorted)) {
         list << QJsonObject{{u"key"_s, entry.key}, {u"name"_s, entry.name}, {u"on"_s, apps.readEntry(entry.key, true)}};
     }
-    return QString::fromUtf8(QJsonDocument(QJsonObject{{u"inGames"_s, general.readEntry("PopupsInGames", true)},
+    return QString::fromUtf8(QJsonDocument(QJsonObject{{u"quiet"_s, quiet()},
+                                                       {u"inGames"_s, general.readEntry("PopupsInGames", true)},
                                                        {u"outsideGames"_s, general.readEntry("PopupsOutsideGames", true)},
                                                        {u"apps"_s, list}}).toJson(QJsonDocument::Compact));
 }
@@ -198,6 +215,10 @@ bool Notifications::setSetting(const QString &name, bool on)
 {
     KConfigGroup general = config(u"Notifications"_s);
     KConfigGroup apps = config(u"Notification Apps"_s);
+    if (name == "quiet"_L1) {
+        setQuiet(on);
+        return true;
+    }
     if (name == "inGames"_L1) {
         general.writeEntry("PopupsInGames", on);
     } else if (name == "outsideGames"_L1) {

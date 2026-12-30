@@ -12,11 +12,14 @@ class Notifications : public QObject, protected QDBusContext
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Notifications")
+    Q_PROPERTY(bool quiet READ quiet WRITE setQuiet NOTIFY quietChanged)
     Q_PROPERTY(QVariantList cards READ cards NOTIFY cardsChanged)
 public:
     Notifications(Apps *apps, QObject *parent = nullptr);
     bool start();
 
+    bool quiet() const; // do not disturb: no cards, but apps still turn red
+    void setQuiet(bool quiet);
     QVariantList cards() const { return m_cards; }
     QString recentJson() const;
     QString settingsJson() const;
@@ -36,6 +39,7 @@ public Q_SLOTS:
 Q_SIGNALS:
     Q_SCRIPTABLE void NotificationClosed(uint id, uint reason);
     Q_SCRIPTABLE void ActionInvoked(uint id, const QString &action_key);
+    void quietChanged();
     void cardsChanged();
     void opened();
 

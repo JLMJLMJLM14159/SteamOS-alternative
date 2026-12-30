@@ -18,7 +18,7 @@ Bigscreen.ScrollablePage {
     topPadding: Kirigami.Units.smallSpacing
     bottomPadding: Kirigami.Units.smallSpacing
 
-    onActiveFocusChanged: if (activeFocus) inGames.forceActiveFocus()
+    onActiveFocusChanged: if (activeFocus) quiet.forceActiveFocus()
 
     ColumnLayout {
         spacing: 0
@@ -29,6 +29,16 @@ Bigscreen.ScrollablePage {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             text: "The side menu isn't running, so these settings can't be changed right now."
+        }
+        Bigscreen.SwitchDelegate {
+            id: quiet
+            Layout.fillWidth: true
+            enabled: root.running
+            text: "Do not disturb"
+            description: "No pop-ups at all. Apps still turn red in the side menu"
+            checked: kcm.settings.quiet === true
+            onToggled: kcm.set("quiet", checked)
+            KeyNavigation.down: inGames
         }
         Bigscreen.SwitchDelegate {
             id: inGames

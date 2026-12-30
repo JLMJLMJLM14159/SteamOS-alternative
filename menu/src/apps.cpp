@@ -224,8 +224,24 @@ void Apps::activate(const QString &key)
 void Apps::launch(const KService::Ptr &service)
 {
     if (service) {
+        qInfo() << "Starting" << service->storageId();
         (new KIO::ApplicationLauncherJob(service))->start();
     }
+}
+
+void Apps::activateOrLaunch(const KService::Ptr &service)
+{
+    if (!service) {
+        return;
+    }
+    const QList<AppEntry> running = m_open.entries() + m_background.entries();
+    for (const AppEntry &entry : running) {
+        if (ProcessTable::sameApp(entry.key, service->storageId()) || ProcessTable::sameApp(entry.key, service->desktopEntryName())) {
+            activate(entry.key);
+            return;
+        }
+    }
+    launch(service);
 }
 
 void Apps::switchBy(int step)

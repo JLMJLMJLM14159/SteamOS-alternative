@@ -1,0 +1,18 @@
+#!/bin/sh
+# Hides the boot menu, once. If you delete /boot/grub2/custom.cfg afterwards, it stays deleted.
+set -eu
+menu=/boot/grub2/custom.cfg
+if [ -d /boot/grub2 ] && [ ! -e "$menu" ]; then
+    # /boot can't normally be written to on this kind of system.
+    was=rw
+    if findmnt -no OPTIONS -T /boot | grep -Eq '(^|,)ro(,|$)'; then
+        was=ro
+        mount -o remount,rw /boot
+    fi
+    result=0
+    install -m600 /usr/share/vivid/boot-menu.cfg "$menu.new" && mv "$menu.new" "$menu" || result=$?
+    [ "$was" = rw ] || mount -o remount,ro /boot || true
+    [ "$result" -eq 0 ] || exit "$result"
+fi
+mkdir -p /var/lib/vivid
+touch /var/lib/vivid/boot-menu-done

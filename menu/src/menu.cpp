@@ -2,6 +2,8 @@
 #include "menu.h"
 
 #include "apps.h"
+#include "catalog.h"
+#include "keyboards.h"
 #include "notifications.h"
 #include "screenshot.h"
 #include "sound.h"
@@ -32,12 +34,14 @@ static KConfigGroup savedShortcuts()
     return KSharedConfig::openConfig(u"console-sessionrc"_s)->group(u"Borrowed Shortcuts"_s);
 }
 
-Menu::Menu(Apps *apps, Notifications *notifications, Sound *sound, System *system, QObject *parent)
+Menu::Menu(Apps *apps, Notifications *notifications, Sound *sound, System *system, Catalog *catalog, Keyboards *keyboards, QObject *parent)
     : QObject(parent)
     , m_apps(apps)
     , m_notifications(notifications)
     , m_sound(sound)
     , m_system(system)
+    , m_catalog(catalog)
+    , m_keyboards(keyboards)
 {
     connect(&m_gamepad, &Gamepad::action, this, &Menu::handlePad);
     if (KSharedConfig::openConfig(u"console-sessionrc"_s)->group(u"General"_s).readEntry("ControllerHelper", true)) {
@@ -46,8 +50,8 @@ Menu::Menu(Apps *apps, Notifications *notifications, Sound *sound, System *syste
     connect(notifications, &Notifications::opened, this, [this] { close(false); });
     m_backgroundTimer.setInterval(3000);
     connect(&m_backgroundTimer, &QTimer::timeout, apps, &Apps::refreshBackground);
-    connect(&m_librarySync, &QProcess::finished, this, &Menu::loadGames);
-    connect(KSycoca::self(), &KSycoca::databaseChanged, this, &Menu::loadGames);
+    connect(&m_librarySync, &QProcess::finished, this, &Menu::loadApps);
+    connect(KSycoca::self(), &KSycoca::databaseChanged, this, &Menu::loadApps);
 }
 
 Menu::~Menu()
@@ -73,7 +77,7 @@ bool Menu::start()
         m_librarySync.setStandardOutputFile(QProcess::nullDevice());
         m_librarySync.start();
     }
-    loadGames();
+    loadApps();
     return true;
 }
 
@@ -144,7 +148,7 @@ void Menu::setPage(const QString &page)
 {
     if (m_page != page) {
         m_page = page;
-        if (page == "library"_L1 && m_librarySync.state() == QProcess::NotRunning && !m_librarySync.program().isEmpty()) {
+        if (page == "apps"_L1 && m_librarySync.state() == QProcess::NotRunning && !m_librarySync.program().isEmpty()) {
             m_librarySync.start();
         }
         Q_EMIT pageChanged();
@@ -208,8 +212,8 @@ void Menu::Home()
 
 void Menu::Open(const QString &page)
 {
-    static const QStringList pages{u"menu"_s, u"sound"_s, u"library"_s, u"power"_s};
-    show(pages.contains(page) ? page : u"menu"_s);
+    static const QStringList pages{u"menu"_s, u"sound"_s, u"apps"_s, u"power"_s};
+    show(pages.contains(page) ? page : page == "library"_L1 ? u"apps"_s : u"menu"_s);
 }
 
 void Menu::NextApp()
@@ -239,6 +243,7 @@ void Menu::goHome()
 void Menu::openSettings(const QString &module)
 {
     close(false);
+    qInfo() << "Opening settings" << module;
     auto *job = new KIO::CommandLauncherJob(u"plasma-bigscreen-settings"_s, module.isEmpty() ? QStringList() : QStringList{u"-m"_s, module});
     job->setDesktopName(u"org.kde.plasma.bigscreen.settings"_s);
     job->start();
@@ -254,22 +259,42 @@ void Menu::Screenshot()
     });
 }
 
-void Menu::loadGames()
+void Menu::loadApps()
 {
+    // Bigscreen's own list of apps to leave off the home screen.
+    const QStringList hidden = KSharedConfig::openConfig(u"applications-blocklistrc"_s)->group(u"Applications"_s).readEntry("blocklist", QStringList())
+        + QStringList{u"plasma-bigscreen-swap-session"_s};
     const KService::List services = KService::allServices();
-    QList<AppEntry> games;
+    QList<CatalogApp> apps;
+    QSet<QString> seen;
     for (const KService::Ptr &service : services) {
-        if (service->isApplication() && !service->noDisplay() && service->categories().contains("Game"_L1)) {
-            games << AppEntry{service->storageId(), service->name(), service->icon()};
+        const QString key = service->storageId();
+        if (!service->isApplication() || service->noDisplay() || !service->showInCurrentDesktop() || seen.contains(key)
+            || hidden.contains(service->desktopEntryName())) {
+            continue;
         }
+        seen.insert(key);
+        apps << CatalogApp{key, service->name(), service->icon(), service->categories(), QStringList{service->genericName()} + service->keywords()};
     }
-    m_games.update(games);
+    m_catalog->setApps(apps);
 }
 
-void Menu::playGame(const QString &key)
+void Menu::startApp(const QString &shortcut)
 {
     close(false);
-    Apps::launch(KService::serviceByStorageId(key));
+    m_apps->activateOrLaunch(KService::serviceByStorageId(shortcut));
+}
+
+void Menu::askForKeyboard()
+{
+    QTimer::singleShot(100, m_keyboards, &Keyboards::open);
+}
+
+void Menu::openKeyboard()
+{
+    close();
+    // The app has to be selected again before it can take any typing.
+    QTimer::singleShot(500, m_keyboards, &Keyboards::open);
 }
 
 void Menu::handlePad(GamepadMapper::Action action)
@@ -279,7 +304,9 @@ void Menu::handlePad(GamepadMapper::Action action)
         return;
     }
     static const QHash<int, int> keys{{GamepadMapper::Up, Qt::Key_Up}, {GamepadMapper::Down, Qt::Key_Down}, {GamepadMapper::Left, Qt::Key_Left},
-                                      {GamepadMapper::Right, Qt::Key_Right}, {GamepadMapper::Accept, Qt::Key_Return}, {GamepadMapper::Back, Qt::Key_Escape}};
+                                      {GamepadMapper::Right, Qt::Key_Right}, {GamepadMapper::Accept, Qt::Key_Return}, {GamepadMapper::Back, Qt::Key_Escape},
+                                      {GamepadMapper::Pin, Qt::Key_Menu}, {GamepadMapper::Search, Qt::Key_Search},
+                                      {GamepadMapper::PreviousTab, Qt::Key_PageUp}, {GamepadMapper::NextTab, Qt::Key_PageDown}};
     if (m_window && m_visible) {
         const int key = keys.value(action);
         QCoreApplication::postEvent(m_window, new QKeyEvent(QEvent::KeyPress, key, Qt::NoModifier));

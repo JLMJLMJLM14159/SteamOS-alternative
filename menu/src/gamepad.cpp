@@ -73,6 +73,10 @@ void Gamepad::openPads()
         if (!hasBit(keys, BTN_SOUTH) || (!hasBit(axes, ABS_X) && !hasBit(keys, BTN_DPAD_UP))) {
             continue;
         }
+        input_id id = {};
+        ioctl(fd, EVIOCGID, &id);
+        constexpr int sony = 0x054c;
+        pad->mapper.setNorthOnTop(id.vendor == sony);
         ioctl(fd, EVIOCGKEY(sizeof down), down);
         for (int code = BTN_MISC; code <= BTN_DPAD_RIGHT; ++code) {
             if (hasBit(down, code)) {

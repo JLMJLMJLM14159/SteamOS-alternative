@@ -1,0 +1,57 @@
+#!/bin/sh
+# Names the system Vivid, removes Bazzite's own apps and the normal desktop, and hides the boot menu.
+# Stops with an error if the parts that matter aren't where we expect them.
+# Not changed: ID=bazzite and file names, which updates and the installer rely on.
+set -eu
+here=$(dirname "$(readlink -f "$0")")
+site=https://github.com/JLMJLMJLM14159/steamos-alternative
+share=/usr/share
+places=$share/icons/hicolor/scalable/places
+
+# Name
+os=/usr/lib/os-release
+grep -q '^NAME="Bazzite"$' "$os" && grep -q '^ID=bazzite$' "$os" || { echo "Unexpected $os" >&2; exit 1; }
+sed -i -e 's/^\(PRETTY_\)\?NAME=.*/\1NAME="Vivid"/' \
+    -e 's/^DEFAULT_HOSTNAME=.*/DEFAULT_HOSTNAME="vivid"/' \
+    -e 's/^BOOTLOADER_NAME="Bazzite/BOOTLOADER_NAME="Vivid/' \
+    -e 's/^LOGO=.*/LOGO=vivid/' \
+    -e "s#^\(HOME\|DOCUMENTATION\|SUPPORT\)_URL=.*#\1_URL=\"$site\"#" \
+    -e "s|^BUG_REPORT_URL=.*|BUG_REPORT_URL=\"$site/issues\"|" "$os"
+sed -i 's/^Bazzite/Vivid/' /etc/system-release
+install -Dm644 "$here/kcm-about-distrorc" /etc/xdg/kcm-about-distrorc
+
+# Logos
+install -Dm644 "$here/vivid.svg" "$places/vivid.svg"
+for name in distributor-logo distributor-logo-white bazzite-logo bazzite-logo-le bazzite-logo-white; do
+    install -m644 "$here/vivid.svg" "$places/$name.svg"
+done
+rm -f $share/icons/hicolor/*/bazzite-logo-icon.png $share/icons/hicolor/icon-theme.cache
+install -Dm644 "$here/logo.txt" $share/ublue-os/bazzite/logo.txt
+
+# Terminal welcome
+motd=$share/ublue-os/motd
+install -Dm644 "$here/welcome.md" $motd/template.md
+install -Dm644 "$here/welcome.md" $motd/template.sv.md
+rm -rf $motd/tips
+
+# Portal, Documentation, Discourse and announcements
+rm -f /etc/skel/.config/autostart/bazzite-portal.desktop /etc/xdg/autostart/bazzite-announcement.desktop \
+    $share/applications/bazzite-documentation.desktop $share/applications/discourse.desktop \
+    $share/applications/*yafti*.desktop /usr/lib64/qt6/plugins/kf6/krunner/*yafti*
+
+# App store: no banners, and no advice to switch to another Bazzite
+python3 -I "$here/app-store.py" $share/ublue-os/bazaar
+
+# Only our look on the login page. The desktop's files stay, because Bigscreen uses many of them.
+ls $share/wayland-sessions/*bigscreen*.desktop >/dev/null
+find $share/wayland-sessions $share/xsessions -name '*.desktop' ! -name '*bigscreen*' -delete 2>/dev/null || true
+rm -f $share/applications/plasma-bigscreen-swap-session.desktop
+
+# Boot menu
+install -Dm644 "$here/boot-menu.cfg" $share/vivid/boot-menu.cfg
+install -Dm755 "$here/vivid-boot-menu" /usr/libexec/vivid-boot-menu
+install -Dm644 "$here/vivid-boot-menu.service" /usr/lib/systemd/system/vivid-boot-menu.service
+systemctl enable vivid-boot-menu.service
+
+echo "Apps that still say Bazzite:"
+grep -il '^\(Name\|GenericName\|Comment\)\(\[en[^]]*\]\)\?=.*bazzite' $share/applications/*.desktop || echo "(none)"

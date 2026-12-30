@@ -1,0 +1,239 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Every app in one full-screen grid, with tabs and search.
+import QtQuick
+import org.kde.kirigami.primitives as Kirigami
+
+FocusScope {
+    id: root
+
+    property string message
+    readonly property bool typing: field.activeFocus
+
+    function start() {
+        message = ""
+        catalog.reset()
+        toGrid()
+        grid.positionViewAtBeginning()
+    }
+    function toGrid() {
+        grid.currentIndex = 0
+        grid.forceActiveFocus()
+    }
+    function leave() {
+        if (catalog.search.length)
+            catalog.search = ""
+        else
+            menu.page = "menu"
+    }
+    function startSearch() {
+        if (field.activeFocus)
+            menu.askForKeyboard()
+        field.forceActiveFocus()
+    }
+    function pin(item) {
+        if (item)
+            message = catalog.togglePin(item.key) ? "" : "The row is full. Unpin something first."
+    }
+    function changeTab(step) {
+        const typing = field.activeFocus
+        catalog.stepTab(step)
+        if (typing || grid.activeFocus)
+            toGrid()
+    }
+
+    Keys.onPressed: event => {
+        switch (event.key) {
+        case Qt.Key_Escape:
+        case Qt.Key_Back:
+        case Qt.Key_Cancel:
+            leave()
+            break
+        case Qt.Key_PageUp:
+            changeTab(-1)
+            break
+        case Qt.Key_PageDown:
+            changeTab(1)
+            break
+        case Qt.Key_Search:
+            startSearch()
+            break
+        case Qt.Key_Menu:
+            if (grid.activeFocus)
+                pin(grid.currentItem)
+            break
+        case Qt.Key_Backspace:
+            catalog.search = catalog.search.slice(0, -1)
+            break
+        default:
+            // Typing searches, wherever you are.
+            if (event.text.length !== 1 || event.text < " " || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+                return
+            catalog.search += event.text
+            field.cursorPosition = field.length
+        }
+        event.accepted = true
+    }
+
+    Shortcut { sequences: [StandardKey.Find]; enabled: root.visible; onActivated: root.startSearch() }
+    Rectangle { anchors.fill: parent; color: Style.solid; MouseArea { anchors.fill: parent; hoverEnabled: true } }
+    Label { x: Style.px(48); y: Style.px(22); text: "Apps"; size: 30; font.bold: true }
+
+    Rectangle {
+        id: searchBox
+        anchors { right: parent.right; rightMargin: Style.px(48); top: parent.top; topMargin: Style.px(22) }
+        width: Math.min(Style.px(330), root.width / 2); height: Style.px(42); radius: height / 2
+        color: Style.card
+        border.width: field.activeFocus ? 2 : 0
+        border.color: Style.focus
+        MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: field.forceActiveFocus() }
+        Kirigami.Icon { id: glass; x: Style.px(14); anchors.verticalCenter: parent.verticalCenter; width: Style.px(20); height: width; source: "search-symbolic"; isMask: true; color: Style.soft }
+        TextInput {
+            id: field
+            anchors { left: glass.right; leftMargin: Style.px(10); right: parent.right; rightMargin: Style.px(16); verticalCenter: parent.verticalCenter }
+            color: Style.text
+            selectionColor: Style.focus
+            font.pixelSize: Style.px(17)
+            clip: true
+            maximumLength: 60
+            text: catalog.search
+            onTextEdited: catalog.search = text
+            Keys.onDownPressed: root.toGrid()
+            Keys.onReturnPressed: root.toGrid()
+            Keys.onEnterPressed: root.toGrid()
+            Accessible.name: "Search"
+            Label { visible: !field.text.length; text: "Type to search"; size: 17; color: Style.soft; anchors.verticalCenter: parent.verticalCenter }
+        }
+    }
+
+    ListView {
+        id: tabs
+        anchors { left: parent.left; right: parent.right; leftMargin: Style.px(48); rightMargin: Style.px(48); top: searchBox.bottom; topMargin: Style.px(12) }
+        height: Style.px(40)
+        orientation: ListView.Horizontal
+        spacing: Style.px(8)
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        model: catalog.tabs
+        currentIndex: catalog.tabs.indexOf(catalog.tab)
+        onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+        keyNavigationEnabled: false
+        Keys.onLeftPressed: catalog.stepTab(-1)
+        Keys.onRightPressed: catalog.stepTab(1)
+        Keys.onUpPressed: field.forceActiveFocus()
+        Keys.onDownPressed: root.toGrid()
+        Keys.onReturnPressed: root.toGrid()
+        delegate: Rectangle {
+            id: tab
+            required property int index
+            required property string modelData
+            readonly property bool chosen: !catalog.search.length && catalog.tab === modelData
+            width: tabName.implicitWidth + Style.px(36); height: tabs.height; radius: height / 2
+            color: chosen ? "#2a86b8" : Style.card
+            border.width: chosen && tabs.activeFocus ? 3 : 0
+            border.color: Style.text
+            Accessible.role: Accessible.PageTab
+            Accessible.name: modelData
+            Label { id: tabName; anchors.centerIn: parent; text: tab.modelData; size: 16 }
+            MouseArea { anchors.fill: parent; onClicked: { catalog.tab = tab.modelData; root.toGrid() } }
+        }
+    }
+
+    Label {
+        anchors.centerIn: parent
+        visible: grid.count === 0
+        text: catalog.search.length ? "Nothing matches “" + catalog.search + "”." : "Nothing here yet."
+        color: Style.soft
+    }
+    GridView {
+        id: grid
+        anchors { left: parent.left; right: parent.right; leftMargin: Style.px(40); rightMargin: Style.px(40); top: tabs.bottom; topMargin: Style.px(8); bottom: footer.top }
+        readonly property int columns: Math.max(1, Math.floor(width / Style.px(190)))
+        cellWidth: Math.floor(width / columns)
+        cellHeight: Style.px(212)
+        clip: true
+        focus: true
+        model: catalog.apps
+        onCountChanged: if (currentIndex < 0 && count) currentIndex = 0
+        keyNavigationEnabled: true
+        boundsBehavior: Flickable.StopAtBounds
+        function open() { if (currentItem) menu.startApp(currentItem.key) }
+        Keys.onUpPressed: event => { if (currentIndex < columns) tabs.forceActiveFocus(); else event.accepted = false }
+        Keys.onReturnPressed: event => { if (!event.isAutoRepeat) open() }
+        Keys.onEnterPressed: open()
+        Keys.onSpacePressed: event => { if (catalog.search.length) event.accepted = false; else open() }
+
+        delegate: Item {
+            id: tile
+            required property int index
+            required property string key
+            required property string name
+            required property var appIcon
+            readonly property bool picture: typeof appIcon === "string" && appIcon.startsWith("/")
+            readonly property bool selected: GridView.isCurrentItem && (grid.activeFocus || catalog.search.length > 0)
+            width: grid.cellWidth
+            height: grid.cellHeight
+            Accessible.role: Accessible.Button
+            Accessible.name: name
+            Rectangle {
+                anchors { fill: parent; margins: Style.px(8) }
+                radius: Style.px(10)
+                color: tile.selected ? Style.focusFill : Style.card
+                border.width: tile.selected ? 3 : 0
+                border.color: Style.focus
+                Image {
+                    visible: tile.picture
+                    anchors { fill: parent; margins: Style.px(8); bottomMargin: Style.px(42) }
+                    source: tile.picture ? "file://" + tile.appIcon.split("/").map(encodeURIComponent).join("/") : ""
+                    sourceSize.height: Style.px(400)
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                }
+                Kirigami.Icon {
+                    visible: !tile.picture
+                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Style.px(36) }
+                    width: Style.px(92); height: width
+                    source: tile.picture ? "" : tile.appIcon
+                    fallback: "application-x-executable"
+                }
+                Label {
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Style.px(10) }
+                    horizontalAlignment: Text.AlignHCenter
+                    text: tile.name
+                    size: 16
+                }
+                Label {
+                    anchors { right: parent.right; top: parent.top; margins: Style.px(8) }
+                    visible: catalog.pinned.some(app => app.key === tile.key)
+                    text: "Pinned"
+                    size: 12
+                    color: "#7cc4f0"
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onPositionChanged: { grid.currentIndex = tile.index; if (!field.activeFocus) grid.forceActiveFocus() }
+                    onClicked: mouse => mouse.button === Qt.RightButton ? root.pin(tile) : menu.startApp(tile.key)
+                    onPressAndHold: mouse => { if (mouse.button === Qt.LeftButton) root.pin(tile) }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: footer
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: Style.px(44)
+        color: Style.footer
+        Row {
+            anchors { left: parent.left; leftMargin: Style.px(20); verticalCenter: parent.verticalCenter }
+            spacing: Style.px(20)
+            Hint { button: "A"; text: "Open" }
+            Hint { button: "X"; text: grid.currentItem && catalog.pinned.some(app => app.key === grid.currentItem.key) ? "Unpin" : "Pin" }
+            Hint { button: "Y"; text: field.activeFocus ? "Keyboard" : "Search" }
+            Row { spacing: Style.px(5); Hint { button: "LB" } Hint { button: "RB"; text: "Change tab" } }
+            Hint { button: "B"; text: catalog.search.length ? "Clear search" : "Back" }
+        }
+        Label { anchors { right: parent.right; rightMargin: Style.px(20); verticalCenter: parent.verticalCenter } text: root.message; size: 14; color: "#ffb3b8" }
+    }
+}

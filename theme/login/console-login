@@ -1,7 +1,13 @@
 #!/bin/sh
 # Shows our login page. If it can't start or it crashes, shows KDE's normal one, so you can always log in.
+# The on-screen keyboard stays away here too while a real one is connected.
+QT_QPA_PLATFORM=offscreen /usr/bin/console-menu --keyboard &
+helper=$!
 /usr/libexec/console-login-greeter "$@"
 result=$?
-[ "$result" -eq 0 ] && exit 0
+if [ "$result" -eq 0 ]; then
+    kill "$helper" 2>/dev/null
+    exit 0
+fi
 echo "Our login page stopped (code $result). Using the normal one." >&2
 exec /usr/libexec/plasma-login-greeter "$@"

@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "apps.h"
+#include "catalog.h"
+#include "keyboards.h"
 #include "menu.h"
 #include "notifications.h"
 #include "sound.h"
 #include "system.h"
 
+#include <KConfigGroup>
+#include <KSharedConfig>
 #include <QCommandLineParser>
 #include <QFile>
 #include <QGuiApplication>
@@ -46,20 +50,37 @@ int main(int argc, char **argv)
     parser.addHelpOption();
     const QCommandLineOption restore(u"restore-shortcuts"_s, u"Give Alt+Tab and Print back to the desktop, then exit."_s);
     parser.addOption(restore);
+    const QCommandLineOption check(u"check"_s, u"Load every screen without showing them, then exit. Used when building the system."_s);
+    parser.addOption(check);
+    const QCommandLineOption keyboard(u"keyboard"_s, u"Only stop the on-screen keyboard opening while there's a real one. Used on the login page."_s);
+    parser.addOption(keyboard);
     parser.process(app);
     if (parser.isSet(restore)) {
         Menu::restoreShortcuts();
         return 0;
     }
-
     QSocketNotifier stopNotifier(s_stopPipe[0], QSocketNotifier::Read);
     QObject::connect(&stopNotifier, &QSocketNotifier::activated, &app, &QCoreApplication::quit);
+    if (parser.isSet(keyboard)) {
+        Keyboards keyboards;
+        keyboards.start();
+        return app.exec();
+    }
 
     Apps apps;
     Notifications notifications(&apps);
     Sound sound(&apps);
     System system;
-    Menu menu(&apps, &notifications, &sound, &system);
+    Keyboards keyboards;
+    Catalog catalog;
+    const auto pins = [] { return KSharedConfig::openConfig(u"console-sessionrc"_s)->group(u"SideMenu"_s); };
+    catalog.setPinnedKeys(pins().readEntry("PinnedApps", QStringList()));
+    QObject::connect(&catalog, &Catalog::pinsEdited, &app, [&] {
+        KConfigGroup group = pins();
+        group.writeEntry("PinnedApps", catalog.pinnedKeys());
+        group.sync();
+    });
+    Menu menu(&apps, &notifications, &sound, &system, &catalog, &keyboards);
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperties({
@@ -68,16 +89,21 @@ int main(int argc, char **argv)
         {u"notifications"_s, QVariant::fromValue(&notifications)},
         {u"sound"_s, QVariant::fromValue(&sound)},
         {u"system"_s, QVariant::fromValue(&system)},
+        {u"catalog"_s, QVariant::fromValue(&catalog)},
     });
     engine.loadFromModule("org.consolesession.menu", "Main");
     if (engine.rootObjects().isEmpty()) {
         return 1;
+    }
+    if (parser.isSet(check)) {
+        return 0;
     }
     menu.setWindow(engine.rootObjects().first()->findChild<QQuickWindow *>(u"menuWindow"_s));
     if (!menu.start()) {
         qWarning("The side menu is already running.");
         return 2;
     }
+    keyboards.start();
     if (!notifications.start()) {
         qWarning("Another program already shows notifications, so the side menu won't.");
     }

@@ -25,6 +25,12 @@ add_executable(applisttest tests/applisttest.cpp src/applistmodel.cpp)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Qml)
 target_link_libraries(applisttest Qt6::Core Qt6::Qml Qt6::Test)
 add_test(NAME applist COMMAND applisttest)
+add_executable(catalogtest tests/catalogtest.cpp src/catalog.cpp src/applistmodel.cpp)
+target_link_libraries(catalogtest Qt6::Core Qt6::Qml Qt6::Test)
+add_test(NAME catalog COMMAND catalogtest)
+add_executable(keyboardtest tests/keyboardtest.cpp src/keyboardfinder.cpp)
+target_link_libraries(keyboardtest Qt6::Core Qt6::Test)
+add_test(NAME keyboard COMMAND keyboardtest)
 
 if(TESTS_ONLY)
     return()
@@ -39,7 +45,8 @@ qt_policy(SET QTP0001 NEW)
 
 qt_add_executable(console-menu
     src/main.cpp src/menu.cpp src/apps.cpp src/applistmodel.cpp src/processes.cpp src/gamepad.cpp
-    src/gamepadmapper.cpp src/notifications.cpp src/sound.cpp src/system.cpp src/screenshot.cpp)
+    src/gamepadmapper.cpp src/notifications.cpp src/sound.cpp src/system.cpp src/screenshot.cpp
+    src/catalog.cpp src/keyboards.cpp src/keyboardfinder.cpp)
 set_source_files_properties(qml/Style.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 file(GLOB MENU_QML RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
 foreach(file ${MENU_QML})

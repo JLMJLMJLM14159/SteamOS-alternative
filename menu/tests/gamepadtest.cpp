@@ -27,7 +27,25 @@ private Q_SLOTS:
         QVERIFY(m.isIdle());
         QCOMPARE(send(m, EV_KEY, BTN_EAST, 1), M::Back);
         QCOMPARE(send(m, EV_KEY, BTN_MODE, 1), M::Home);
-        QVERIFY(!send(m, EV_KEY, BTN_TL, 1));
+        QVERIFY(!send(m, EV_KEY, BTN_THUMBL, 1));
+    }
+    void topAndLeftButtons()
+    {
+        GamepadMapper pad;
+        const auto press = [&](int code) {
+            input_event event = {};
+            event.type = EV_KEY;
+            event.code = code;
+            event.value = 1;
+            return pad.handle(event);
+        };
+        QCOMPARE(press(BTN_X), GamepadMapper::Pin);
+        QCOMPARE(press(BTN_Y), GamepadMapper::Search);
+        pad.setNorthOnTop(true); // Sony: triangle on top, square on the left
+        QCOMPARE(press(BTN_NORTH), GamepadMapper::Search);
+        QCOMPARE(press(BTN_WEST), GamepadMapper::Pin);
+        QCOMPARE(press(BTN_TL), GamepadMapper::PreviousTab);
+        QCOMPARE(press(BTN_TR), GamepadMapper::NextTab);
     }
     void stickMovesOncePerPush()
     {

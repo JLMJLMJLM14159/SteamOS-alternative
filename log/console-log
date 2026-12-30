@@ -51,7 +51,11 @@ def controllers():
     names = []
     try:
         for block in Path("/proc/bus/input/devices").read_text("utf-8", "replace").split("\n\n"):
-            if re.search(r"H: Handlers=.*\bjs\d", block):
+            # Tablets and other pointers can be listed as joysticks too, but only controllers have an A button.
+            keys = re.search(r"B: KEY=(.*)", block)
+            words = keys.group(1).split()[::-1] if keys else []
+            a_button = 0x130
+            if len(words) > a_button // 64 and int(words[a_button // 64], 16) >> a_button % 64 & 1:
                 names.append(re.search(r'N: Name="(.*)"', block).group(1))
     except (OSError, AttributeError):
         pass
@@ -72,7 +76,7 @@ def main():
         "Crash details": crash_details(result == "core-dump"),
         "Menu's service": run("systemctl", "--user", "status", "console-menu.service", "--no-pager", "-n", "0"),
         "Bigscreen's messages": run("journalctl", "--user", "-b", "-u", "plasma-plasmashell.service", "-p", "warning", "-n", "80", "--no-pager", "--no-hostname"),
-        "Versions": run("rpm", "-q", "plasma-bigscreen", "plasma-workspace", "kwin", "qt6-qtbase", "layer-shell-qt", "kf6-kio", "kernel") + "\n"
+        "Versions": run("rpm", "-q", "plasma-bigscreen", "plasma-workspace", "kwin", "qt6-qtbase", "layer-shell-qt", "kf6-kio-gui", "kernel") + "\n"
         + run("grep", "-E", "^(PRETTY_NAME|OSTREE_VERSION|IMAGE_VERSION)=", "/etc/os-release"),
         "Controllers": controllers(),
         "Is Steam running": "yes" if run("pgrep", "-x", "steam") != "(nothing)" else "no",

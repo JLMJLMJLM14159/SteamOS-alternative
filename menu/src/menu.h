@@ -2,7 +2,6 @@
 // The menu's brain: opens, closes, reacts to Home and offers its commands to other programs.
 #pragma once
 
-#include "applistmodel.h"
 #include "gamepad.h"
 
 #include <QElapsedTimer>
@@ -10,6 +9,8 @@
 #include <QProcess>
 
 class Apps;
+class Catalog;
+class Keyboards;
 class Notifications;
 class QAction;
 class QWindow;
@@ -22,9 +23,8 @@ class Menu : public QObject
     Q_CLASSINFO("D-Bus Interface", "org.consolesession.Menu")
     Q_PROPERTY(bool visible READ isVisible NOTIFY visibleChanged)
     Q_PROPERTY(QString page READ page WRITE setPage NOTIFY pageChanged)
-    Q_PROPERTY(AppListModel *games READ games CONSTANT)
 public:
-    Menu(Apps *apps, Notifications *notifications, Sound *sound, System *system, QObject *parent = nullptr);
+    Menu(Apps *apps, Notifications *notifications, Sound *sound, System *system, Catalog *catalog, Keyboards *keyboards, QObject *parent = nullptr);
     ~Menu() override;
 
     bool start();
@@ -32,13 +32,14 @@ public:
     bool isVisible() const { return m_visible; }
     QString page() const { return m_page; }
     void setPage(const QString &page);
-    AppListModel *games() { return &m_games; }
 
     static void restoreShortcuts();
 
     Q_INVOKABLE void close(bool backToApp = true);
     Q_INVOKABLE void openApp(const QString &key);
-    Q_INVOKABLE void playGame(const QString &key);
+    Q_INVOKABLE void startApp(const QString &shortcut); // or switches to it, if it is open
+    Q_INVOKABLE void openKeyboard(); // for the app behind the menu
+    Q_INVOKABLE void askForKeyboard(); // for the menu itself
     Q_INVOKABLE void goHome();
     Q_INVOKABLE void openSettings(const QString &module = {});
 
@@ -58,7 +59,7 @@ Q_SIGNALS:
 
 private:
     void show(const QString &page);
-    void loadGames();
+    void loadApps();
     void handlePad(GamepadMapper::Action action);
     void addShortcut(const QString &name, const QString &text, const QKeySequence &keys, void (Menu::*slot)());
 
@@ -66,8 +67,9 @@ private:
     Notifications *m_notifications;
     Sound *m_sound;
     System *m_system;
+    Catalog *m_catalog;
+    Keyboards *m_keyboards;
     Gamepad m_gamepad;
-    AppListModel m_games;
     QProcess m_librarySync;
     QTimer m_backgroundTimer;
     QElapsedTimer m_lastHome;

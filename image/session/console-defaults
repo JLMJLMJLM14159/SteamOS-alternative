@@ -1,0 +1,5 @@
+#!/bin/sh
+# Our starting choices for Bigscreen. Runs at each log in, and never changes something you have already set.
+rc=plasmabigscreenrc
+[ -n "$(kreadconfig6 --file "$rc" --group General --key windowDecorationsEnabled)" ] ||
+    kwriteconfig6 --file "$rc" --group General --key windowDecorationsEnabled --type bool true

@@ -42,19 +42,22 @@ COPY --from=build /out/usr/ /usr/
 COPY image/files/ /
 COPY bigscreen-patch/ /tmp/bigscreen-patch/
 COPY theme/ /tmp/theme/
+COPY image/session/ /tmp/session/
+COPY image/vivid/ /tmp/vivid/
 # Each check stops the build, so a broken image is never published and the laptop keeps the last good one.
 RUN set -eu; \
     python3 -I /tmp/bigscreen-patch/apply.py /usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui; \
     sh /tmp/theme/install.sh /usr/lib64/qt6/qml; \
-    rm -r /tmp/bigscreen-patch /tmp/theme; \
-    rm -f /etc/skel/.config/autostart/bazzite-portal.desktop; \
+    sh /tmp/vivid/install.sh; \
+    LANG=C.UTF-8 sh /tmp/session/install.sh /usr/bin/plasma-bigscreen-common-env; \
+    rm -r /tmp/bigscreen-patch /tmp/theme /tmp/session /tmp/vivid; \
     session=$(basename "$(ls /usr/share/wayland-sessions/*bigscreen*.desktop | head -n1)"); test -n "$session"; \
     login=/usr/lib/plasmalogin/defaults.conf; grep -qx '\[Greeter\]' "$login"; \
     sed -i -e '/^PreselectedSession=/d' -e "s/^\[Greeter\]\$/&\nPreselectedSession=$session/" "$login"; \
     grep -qx 'ExecStart=/usr/libexec/plasma-login-greeter' /usr/lib/systemd/user/plasma-login.service; \
     test -x /usr/libexec/plasma-login-greeter; \
     QT_QPA_PLATFORM=offscreen /usr/libexec/console-login-greeter --help >/dev/null; \
-    QT_QPA_PLATFORM=offscreen console-menu --help >/dev/null; \
+    QT_QPA_PLATFORM=offscreen console-menu --check; \
     pages=$(find /usr/lib64 -name "kcm_console_*.so"); test "$(echo "$pages" | wc -l)" -eq 8; \
     if ldd /usr/bin/console-menu /usr/bin/console-screenshot /usr/libexec/console-login-greeter $pages | grep 'not found'; then exit 1; fi; \
     test -e /usr/lib/systemd/user/console-menu.service; \

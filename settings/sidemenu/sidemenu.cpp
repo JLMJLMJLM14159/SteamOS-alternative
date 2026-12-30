@@ -7,6 +7,7 @@ class ConsoleSideMenu : public Page
 {
     Q_OBJECT
     Q_PROPERTY(bool controllerHelper READ controllerHelper WRITE setControllerHelper NOTIFY changed)
+    Q_PROPERTY(QString keyboard READ keyboard WRITE setKeyboard NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
 public:
     using Page::Page;
@@ -17,6 +18,12 @@ public:
         save(u"console-sessionrc"_s, {u"General"_s}, "ControllerHelper", on);
         restart();
     }
+    QString keyboard() const { return config(u"console-sessionrc"_s, {u"General"_s}).readEntry("OnScreenKeyboard", u"auto"_s); }
+    void setKeyboard(const QString &when)
+    {
+        save(u"console-sessionrc"_s, {u"General"_s}, "OnScreenKeyboard", when);
+        Q_EMIT changed();
+    }
     QString status() const { return m_status; }
 
     Q_INVOKABLE void restart() { unit(u"RestartUnit"_s, u"console-menu.service"_s, u"The side menu restarted."_s); }
@@ -24,9 +31,9 @@ public:
     Q_INVOKABLE void findGames()
     {
         auto *tool = new QProcess(this);
-        connect(tool, &QProcess::finished, this, [this, tool](int code) { report(code == 0 ? u"The games list is up to date."_s : u"Couldn't update the games list."_s); tool->deleteLater(); });
-        connect(tool, &QProcess::errorOccurred, this, [this, tool] { report(u"Couldn't update the games list."_s); tool->deleteLater(); });
-        report(u"Looking for games…"_s);
+        connect(tool, &QProcess::finished, this, [this, tool](int code) { report(code == 0 ? u"The Apps page is up to date."_s : u"Couldn't update the Apps page."_s); tool->deleteLater(); });
+        connect(tool, &QProcess::errorOccurred, this, [this, tool] { report(u"Couldn't update the Apps page."_s); tool->deleteLater(); });
+        report(u"Looking for apps and games…"_s);
         tool->start(u"console-library"_s, QStringList());
     }
 

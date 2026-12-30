@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// The apps you pinned, as one row of icons.
+import QtQuick
+import org.kde.kirigami.primitives as Kirigami
+
+MenuRow {
+    id: root
+    visible: catalog.pinned.length > 0
+    z: 1 // keeps the name label above the next row
+    height: Style.px(56)
+    cells: catalog.pinned.length
+    onActivated: cell => menu.startApp(catalog.pinned[cell].key)
+
+    Row {
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Math.floor((root.width - 7 * Style.px(46)) / 6)
+        Repeater {
+            model: catalog.pinned
+            delegate: Rectangle {
+                id: pin
+                required property int index
+                required property var modelData
+                readonly property bool focused: root.focused(index)
+                width: Style.px(46); height: width
+                radius: Style.px(10)
+                color: focused ? Style.focusFill : Style.card
+                border.width: focused ? 2 : 0
+                border.color: Style.focus
+                Accessible.role: Accessible.Button
+                Accessible.name: modelData.name
+                Kirigami.Icon { anchors.centerIn: parent; width: Style.px(34); height: width; source: pin.modelData.icon; fallback: "application-x-executable" }
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onPositionChanged: if (!pin.focused) { root.cell = pin.index; root.forceActiveFocus() }
+                    onClicked: root.press(pin.index)
+                }
+            }
+        }
+    }
+    // The name of the selected one.
+    Rectangle {
+        visible: root.activeFocus && root.cell < root.cells
+        z: 10
+        anchors { top: parent.bottom; topMargin: -Style.px(4) }
+        x: Math.max(0, Math.min(root.width - width, root.cell * (root.width - Style.px(46)) / 6 + Style.px(23) - width / 2))
+        width: name.implicitWidth + Style.px(14)
+        height: name.implicitHeight + Style.px(6)
+        radius: Style.px(5)
+        color: "#000000"
+        Label { id: name; anchors.centerIn: parent; text: root.cell < root.cells ? catalog.pinned[root.cell].name : ""; size: 13 }
+    }
+}

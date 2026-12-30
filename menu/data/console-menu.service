@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=plasma-plasmashell.service plasma-kwin_wayland.service
 # Only in Bigscreen. The normal desktop keeps its own taskbar and shortcuts.
 ConditionEnvironment=PLASMA_PLATFORM=mediacenter
-# Give up after 4 failures in a minute. Pressing Home then shows what happened.
+# Give up after 4 stops in a minute. Pressing Home then shows what happened.
 StartLimitIntervalSec=60
 StartLimitBurst=4
 
@@ -14,7 +14,8 @@ ExecStopPost=-/usr/bin/console-menu --restore-shortcuts
 # Saves a log, but only if the menu failed
 ExecStopPost=-/usr/bin/console-log --after-stop
 Environment=QT_QPA_PLATFORM=wayland
-Restart=on-failure
+# Even when it exits without an error, as nothing should close it
+Restart=always
 RestartSec=2
 # If it's frozen, stop it in a way that records where it was stuck
 TimeoutStopSec=5
