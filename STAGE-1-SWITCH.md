@@ -35,7 +35,7 @@ keyboard here, because controllers only work after you log in.
 | Print Screen | Take a screenshot. It waits in the menu, in red, and isn't saved until you say so |
 | Right stick | Move the mouse, with a stick click to click (already part of Bigscreen) |
 
-Install Steam games and Minecraft packs as usual. They appear in the Library by themselves.
+Install Steam games and Minecraft packs as usual. They appear in Apps by themselves.
 
 Please check these, because I couldn't test them without your laptop:
 

@@ -1,6 +1,11 @@
 #!/usr/bin/bash
 # Runs inside the installed system, on the virtual computer.
 exec >/dev/ttyS0 2>&1
+echo "TEST: start number $(journalctl --list-boots --no-pager | wc -l)"
+echo "=== end of the previous start"; journalctl -b -1 --no-pager -o short-monotonic 2>/dev/null | tail -n 70
+# Everything that looks wrong, and all of the health check's messages, as they happen
+(journalctl -b -f -n all --no-pager -o short-monotonic -p warning &
+journalctl -b -f -n all --no-pager -o short-monotonic -u 'greenboot*' -u plasmalogin -u 'bazzite-hardware-setup' -u systemd-logind &)
 until systemctl is-active -q graphical.target; do sleep 2; done
 sleep 45
 echo "TEST: ready"
