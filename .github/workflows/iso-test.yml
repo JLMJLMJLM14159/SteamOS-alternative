@@ -1,0 +1,64 @@
+name: Test installer
+
+# Tests the newest ISO on a virtual computer, and takes screenshots.
+on:
+  push:
+    branches: [main]
+    paths: [installer/test/**, .github/workflows/iso-test.yml]
+  workflow_run:
+    workflows: [Build installer]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: iso-test
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=console-installer.iso" --jq '[.artifacts[]|select(.expired|not)]|sort_by(.created_at)|last|.workflow_run.id // empty')
+          echo "run=$run" | tee -a "$GITHUB_OUTPUT"
+  test:
+    needs: find
+    if: needs.find.outputs.run != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tour, install]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/share/swift
+          sudo apt-get -q update >/dev/null
+          sudo apt-get -qy install qemu-system-x86 qemu-utils ovmf gdisk dosfstools mtools imagemagick >/dev/null
+          df -h /; ls -l /dev/kvm
+      - uses: actions/download-artifact@v8
+        with:
+          name: console-installer.iso
+          run-id: ${{ needs.find.outputs.run }}
+          github-token: ${{ github.token }}
+          path: iso
+      - name: Test
+        run: ls -lhR iso && sudo python3 -I installer/test/vm.py ${{ matrix.part }} "$(find iso -name '*.iso' -type f)" "$PWD/vm"
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-${{ matrix.part }}
+          path: vm/results

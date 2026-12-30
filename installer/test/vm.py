@@ -3,7 +3,8 @@
 """Install the ISO on a virtual computer, start the result, log in, and save screenshots and logs.
 
 A second virtual drive stands in for one that must not be touched, and is compared before and after.
-Usage: vm.py ISO FOLDER
+Usage: vm.py tour|install ISO FOLDER
+tour photographs the installer's own screens and never installs.
 """
 import base64
 import hashlib
@@ -16,7 +17,7 @@ import subprocess
 import sys
 import time
 
-iso, work = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+part, iso, work = sys.argv[1], pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
 here = pathlib.Path(__file__).resolve().parent
 results = work / "results"
 results.mkdir(parents=True, exist_ok=True)
@@ -74,6 +75,13 @@ class Machine:
             self.ask("send-key", keys=[{"type": "qcode", "data": part} for part in key.split("+")])
             time.sleep(0.25)
 
+    def click(self, x, y):
+        """x and y are pixels in the 1280x800 screenshots."""
+        self.ask("input-send-event", events=[{"type": "abs", "data": {"axis": axis, "value": value}} for axis, value in (("x", x * 32767 // 1280), ("y", y * 32767 // 800))])
+        for down in (True, False):
+            time.sleep(0.2)
+            self.ask("input-send-event", events=[{"type": "btn", "data": {"button": "left", "down": down}}])
+
     def said(self, text):
         return self.log.exists() and f"TEST: {text}\n" in self.log.read_text(errors="replace").replace("\r", "")
 
@@ -113,7 +121,7 @@ run = lambda *command: subprocess.run(command, check=True)
 run("truncate", "-s", "80G", work / "target.img")
 run("truncate", "-s", "32M", work / "kit.img")
 run("mkfs.vfat", "-n", "TESTKIT", work / "kit.img")
-run("mcopy", "-i", work / "kit.img", here / "install.sh", here / "check.sh", "::")
+run("mcopy", "-i", work / "kit.img", here / "install.sh", here / "check.sh", here / "tour.sh", "::")
 # A stand-in for a drive with Linux on it
 run("truncate", "-s", "3G", work / "other.img")
 run("sgdisk", "-n1:0:+200M", "-t1:ef00", "-n2:0:0", work / "other.img")
@@ -123,6 +131,20 @@ before = fingerprint(work / "other.img")
 target = ["-drive", f"if=none,id=target,format=raw,cache=unsafe,discard=unmap,file={work}/target.img", "-device", "virtio-blk-pci,drive=target,serial=target,bootindex=2"]
 other = ["-drive", f"if=none,id=other,format=raw,file={work}/other.img", "-device", "virtio-blk-pci,drive=other,serial=other"]
 stick = ["-drive", f"if=none,id=stick,format=raw,readonly=on,file={iso}", "-device", "usb-storage,drive=stick,removable=on,bootindex=1"]
+
+if part == "tour":
+    machine = Machine("tour", "tour.sh", target + other + stick)
+    time.sleep(12)
+    machine.picture("00-starting")
+    machine.wait("ready", 600)
+    machine.picture("01-welcome")
+    machine.wait("opening", 60)
+    for number in range(2, 8):
+        time.sleep(15)
+        machine.picture(f"{number:02}-installer")
+    machine.stop(1)
+    machine.show()
+    sys.exit()
 
 machine = Machine("1-installer", "install.sh", target + other + stick)
 time.sleep(25)

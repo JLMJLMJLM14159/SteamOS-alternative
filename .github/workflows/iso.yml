@@ -4,7 +4,7 @@ name: Build installer
 on:
   push:
     branches: [main]
-    paths: [installer/**, .github/workflows/iso.yml]
+    paths: [installer/prepare.py, .github/workflows/iso.yml]
   workflow_dispatch:
 
 concurrency:
@@ -65,14 +65,3 @@ jobs:
           path: /work/iso/console-installer.iso
           archive: false
           retention-days: 90
-      - name: Test on a virtual computer
-        timeout-minutes: 75
-        run: |
-          sudo apt-get -q update >/dev/null && sudo apt-get -qy install qemu-system-x86 qemu-utils ovmf gdisk dosfstools mtools imagemagick >/dev/null
-          sudo python3 -I installer/test/vm.py /work/iso/console-installer.iso /work/vm
-      - name: Upload the test's screenshots and logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-results
-          path: /work/vm/results
