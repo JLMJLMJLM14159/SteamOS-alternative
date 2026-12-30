@@ -53,6 +53,11 @@ shutil.copy(vivid / "vivid.svg", icons / "scalable/places/vivid.svg")
 shutil.copy(vivid / "vivid.png", overrides / "usr/share/cockpit/branding/fedora/logo.png")
 shutil.copy(vivid / "watermark.png", root / "watermark.png")
 
+# The account files and home folder get wrong security labels too, which keeps rpm-ostree from starting.
+change("system_files/shared/usr/share/anaconda/post-scripts/restore-selinux-labels.ks",
+       ("restorecon -R /etc/selinux\n",
+        "restorecon -R /etc/selinux\n\n# Account files and home folders\nrestorecon -RF /etc /var/home /var/lib/authselect || true\n"))
+
 # Our welcome page instead of a desktop. Bazzite's own checks (old BIOS mode, too little memory, another Linux on the
 # computer) still run before it.
 shutil.copytree(here / "files", overrides, dirs_exist_ok=True)

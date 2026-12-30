@@ -1,0 +1,15 @@
+[Unit]
+Description=Correct the security labels of the account files
+# The installer can leave these wrong. Then rpm-ostree can't start, and Bazzite's health check restarts the computer.
+DefaultDependencies=no
+ConditionSecurity=selinux
+RequiresMountsFor=/etc
+After=local-fs.target
+Before=sysinit.target greenboot-healthcheck.service rpm-ostreed.service
+
+[Service]
+Type=oneshot
+ExecStart=-/usr/sbin/restorecon -iv /etc/.pwd.lock /etc/passwd /etc/passwd- /etc/group /etc/group- /etc/shadow /etc/shadow- /etc/gshadow /etc/gshadow- /etc/subuid /etc/subgid
+
+[Install]
+WantedBy=sysinit.target

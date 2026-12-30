@@ -67,5 +67,10 @@ install -Dm755 "$here/vivid-boot-menu" /usr/libexec/vivid-boot-menu
 install -Dm644 "$here/vivid-boot-menu.service" /usr/lib/systemd/system/vivid-boot-menu.service
 systemctl enable vivid-boot-menu.service
 
+# Security labels the installer can leave wrong
+test -x /usr/sbin/restorecon
+install -Dm644 "$here/vivid-labels.service" /usr/lib/systemd/system/vivid-labels.service
+systemctl enable vivid-labels.service
+
 echo "Apps that still say Bazzite:"
 grep -il '^\(Name\|GenericName\|Comment\)\(\[en[^]]*\]\)\?=.*bazzite' $share/applications/*.desktop || echo "(none)"
