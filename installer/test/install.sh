@@ -29,9 +29,8 @@ cat /tmp/test.ks
 cp /tmp/test.ks /usr/share/anaconda/interactive-defaults.ks
 user=$(id -u liveuser)
 export PKEXEC_UID=$user XDG_RUNTIME_DIR=/run/user/$user DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$user/bus WAYLAND_DISPLAY=/run/user/$user/wayland-0
-# "b" means begin. It's ignored until the drive scan is done, and closes the installer at the end.
-(while sleep 20; do echo b; done) | timeout 2400 script -qefc "anaconda --liveinst --text" /dev/null
-code=${PIPESTATUS[1]}
+python3 /run/kit/begin.py anaconda --liveinst --text
+code=$?
 echo "anaconda finished: $code"
 [ $code = 0 ] || for log in /tmp/anaconda.log /tmp/program.log /tmp/storage.log /tmp/anacoda_custom_logs/*; do echo "=== $log"; tail -n 60 "$log"; done
 [ $code = 0 ] && echo "TEST: installed" || echo "TEST: failed to install"

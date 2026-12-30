@@ -121,7 +121,7 @@ run = lambda *command: subprocess.run(command, check=True)
 run("truncate", "-s", "80G", work / "target.img")
 run("truncate", "-s", "32M", work / "kit.img")
 run("mkfs.vfat", "-n", "TESTKIT", work / "kit.img")
-run("mcopy", "-i", work / "kit.img", here / "install.sh", here / "check.sh", here / "tour.sh", "::")
+run("mcopy", "-i", work / "kit.img", here / "install.sh", here / "check.sh", here / "tour.sh", here / "begin.py", "::")
 # A stand-in for a drive with Linux on it
 run("truncate", "-s", "3G", work / "other.img")
 run("sgdisk", "-n1:0:+200M", "-t1:ef00", "-n2:0:0", work / "other.img")
