@@ -145,8 +145,10 @@ The system will be called **Vivid**. Nothing here starts until the test install 
 
 1. **Only an X on windows.** Turn on Bigscreen's own "Window decorations" setting, with only a close button, and
    stop double-clicking the bar from shrinking the window. Apps still open filling the screen, and full-screen games
-   show no bar. The X closes the app normally, straight away; "are you sure?" stays in the side menu.
+   show no bar. The X closes the app normally, straight away.
    *Check each one:* Steam, Discord and Chrome draw their own buttons, and may ignore this.
+   **Closing from the side menu** also stops asking "are you sure?". Force quit still asks, with Cancel selected,
+   because it can lose unsaved work. This replaces the earlier decision to ask every time.
 2. **Name and logos.** Boot menu, system name, network name, Settings, terminal welcome, our Updates page and the app
    store's front page. Remove the Portal, Documentation and Discourse apps, and the announcements.
    The start-up logo is the riskiest one, because it means rebuilding the files the computer starts from. Do it
