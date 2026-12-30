@@ -25,7 +25,9 @@ user --name=tester --password=tester --plaintext --groups=wheel
 KS
 } >/tmp/test.ks
 cat /tmp/test.ks
-timeout 2400 dbus-run-session -- anaconda --liveinst --cmdline --kickstart=/tmp/test.ks </dev/null
+# Run from a USB stick, the installer only ever reads this file.
+cp /tmp/test.ks /usr/share/anaconda/interactive-defaults.ks
+timeout 2400 dbus-run-session -- anaconda --liveinst --cmdline </dev/null
 code=$?
 echo "anaconda finished: $code"
 [ $code = 0 ] || for log in /tmp/anaconda.log /tmp/program.log /tmp/storage.log /tmp/anacoda_custom_logs/*; do echo "=== $log"; tail -n 60 "$log"; done
