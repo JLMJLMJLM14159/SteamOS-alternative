@@ -52,10 +52,13 @@ public Q_SLOTS:
     Q_SCRIPTABLE QString RecentNotifications() const;
     Q_SCRIPTABLE QString NotificationSettings() const;
     Q_SCRIPTABLE bool SetNotificationSetting(const QString &name, bool on);
+    Q_SCRIPTABLE QStringList Favourites() const; // the home screen shows the same ones
+    Q_SCRIPTABLE void SetFavourite(const QString &app, bool on);
 
 Q_SIGNALS:
     void visibleChanged();
     void pageChanged();
+    Q_SCRIPTABLE void FavouritesChanged(const QStringList &apps);
 
 private:
     void show(const QString &page);

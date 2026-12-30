@@ -1,21 +1,22 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// The apps you pinned, as one row of icons.
+// Your favourites, as one row of icons. Only the first few fit; the home screen has them all.
 import QtQuick
 import org.kde.kirigami.primitives as Kirigami
 
 MenuRow {
     id: root
-    visible: catalog.pinned.length > 0
+    readonly property var shown: catalog.favourites.slice(0, 7)
+    visible: shown.length > 0
     z: 1 // keeps the name label above the next row
     height: Style.px(56)
-    cells: catalog.pinned.length
-    onActivated: cell => menu.startApp(catalog.pinned[cell].key)
+    cells: shown.length
+    onActivated: cell => menu.startApp(shown[cell].key)
 
     Row {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Math.floor((root.width - 7 * Style.px(46)) / 6)
         Repeater {
-            model: catalog.pinned
+            model: shown
             delegate: Rectangle {
                 id: pin
                 required property int index
@@ -48,6 +49,6 @@ MenuRow {
         height: name.implicitHeight + Style.px(6)
         radius: Style.px(5)
         color: "#000000"
-        Label { id: name; anchors.centerIn: parent; text: root.cell < root.cells ? catalog.pinned[root.cell].name : ""; size: 13 }
+        Label { id: name; anchors.centerIn: parent; text: root.cell < root.cells ? shown[root.cell].name : ""; size: 13 }
     }
 }

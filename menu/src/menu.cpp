@@ -52,6 +52,7 @@ Menu::Menu(Apps *apps, Notifications *notifications, Sound *sound, System *syste
     connect(&m_backgroundTimer, &QTimer::timeout, apps, &Apps::refreshBackground);
     connect(&m_librarySync, &QProcess::finished, this, &Menu::loadApps);
     connect(KSycoca::self(), &KSycoca::databaseChanged, this, &Menu::loadApps);
+    connect(m_catalog, &Catalog::favouritesEdited, this, [this] { Q_EMIT FavouritesChanged(m_catalog->favouriteKeys()); });
 }
 
 Menu::~Menu()
@@ -257,6 +258,18 @@ void Menu::Screenshot()
         m_notifications->Notify(u"Screenshot"_s, 0, QString(), u"Screenshot taken"_s, u"Open it from the menu to copy or save it."_s, {},
                                 {{u"desktop-entry"_s, app}}, -1);
     });
+}
+
+QStringList Menu::Favourites() const
+{
+    return m_catalog->favouriteKeys();
+}
+
+void Menu::SetFavourite(const QString &app, bool on)
+{
+    if (!app.isEmpty() && m_catalog->isFavourite(app) != on) {
+        m_catalog->toggleFavourite(app);
+    }
 }
 
 void Menu::loadApps()

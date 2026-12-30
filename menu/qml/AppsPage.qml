@@ -6,11 +6,9 @@ import org.kde.kirigami.primitives as Kirigami
 FocusScope {
     id: root
 
-    property string message
     readonly property bool typing: field.activeFocus
 
     function start() {
-        message = ""
         catalog.reset()
         toGrid()
         grid.positionViewAtBeginning()
@@ -30,9 +28,9 @@ FocusScope {
             menu.askForKeyboard()
         field.forceActiveFocus()
     }
-    function pin(item) {
+    function favourite(item) {
         if (item)
-            message = catalog.togglePin(item.key) ? "" : "The row is full. Unpin something first."
+            catalog.toggleFavourite(item.key)
     }
     function changeTab(step) {
         const typing = field.activeFocus
@@ -59,7 +57,7 @@ FocusScope {
             break
         case Qt.Key_Menu:
             if (grid.activeFocus)
-                pin(grid.currentItem)
+                favourite(grid.currentItem)
             break
         case Qt.Key_Backspace:
             catalog.search = catalog.search.slice(0, -1)
@@ -203,8 +201,8 @@ FocusScope {
                 }
                 Label {
                     anchors { right: parent.right; top: parent.top; margins: Style.px(8) }
-                    visible: catalog.pinned.some(app => app.key === tile.key)
-                    text: "Pinned"
+                    visible: catalog.favourites.some(app => app.key === tile.key)
+                    text: "Favourite"
                     size: 12
                     color: "#7cc4f0"
                 }
@@ -213,8 +211,8 @@ FocusScope {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onPositionChanged: { grid.currentIndex = tile.index; if (!field.activeFocus) grid.forceActiveFocus() }
-                    onClicked: mouse => mouse.button === Qt.RightButton ? root.pin(tile) : menu.startApp(tile.key)
-                    onPressAndHold: mouse => { if (mouse.button === Qt.LeftButton) root.pin(tile) }
+                    onClicked: mouse => mouse.button === Qt.RightButton ? root.favourite(tile) : menu.startApp(tile.key)
+                    onPressAndHold: mouse => { if (mouse.button === Qt.LeftButton) root.favourite(tile) }
                 }
             }
         }
@@ -229,11 +227,10 @@ FocusScope {
             anchors { left: parent.left; leftMargin: Style.px(20); verticalCenter: parent.verticalCenter }
             spacing: Style.px(20)
             Hint { button: "A"; text: "Open" }
-            Hint { button: "X"; text: grid.currentItem && catalog.pinned.some(app => app.key === grid.currentItem.key) ? "Unpin" : "Pin" }
+            Hint { button: "X"; text: grid.currentItem && catalog.favourites.some(app => app.key === grid.currentItem.key) ? "Remove favourite" : "Favourite" }
             Hint { button: "Y"; text: field.activeFocus ? "Keyboard" : "Search" }
             Row { spacing: Style.px(5); Hint { button: "LB" } Hint { button: "RB"; text: "Change tab" } }
             Hint { button: "B"; text: catalog.search.length ? "Clear search" : "Back" }
         }
-        Label { anchors { right: parent.right; rightMargin: Style.px(20); verticalCenter: parent.verticalCenter } text: root.message; size: 14; color: "#ffb3b8" }
     }
 }

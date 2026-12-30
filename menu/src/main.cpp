@@ -74,10 +74,10 @@ int main(int argc, char **argv)
     Keyboards keyboards;
     Catalog catalog;
     const auto pins = [] { return KSharedConfig::openConfig(u"console-sessionrc"_s)->group(u"SideMenu"_s); };
-    catalog.setPinnedKeys(pins().readEntry("PinnedApps", QStringList()));
-    QObject::connect(&catalog, &Catalog::pinsEdited, &app, [&] {
+    catalog.setFavouriteKeys(pins().readEntry("PinnedApps", QStringList()));
+    QObject::connect(&catalog, &Catalog::favouritesEdited, &app, [&] {
         KConfigGroup group = pins();
-        group.writeEntry("PinnedApps", catalog.pinnedKeys());
+        group.writeEntry("PinnedApps", catalog.favouriteKeys());
         group.sync();
     });
     Menu menu(&apps, &notifications, &sound, &system, &catalog, &keyboards);

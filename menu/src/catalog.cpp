@@ -58,7 +58,7 @@ void Catalog::setApps(const QList<CatalogApp> &apps)
         m_tab = u"All"_s;
     }
     refresh();
-    Q_EMIT pinnedChanged();
+    Q_EMIT favouritesChanged();
 }
 
 void Catalog::refresh()
@@ -104,35 +104,31 @@ void Catalog::reset()
     refresh();
 }
 
-void Catalog::setPinnedKeys(const QStringList &keys)
+void Catalog::setFavouriteKeys(const QStringList &keys)
 {
-    m_pinned = keys;
-    m_pinned.removeDuplicates();
-    Q_EMIT pinnedChanged();
+    m_favourites = keys;
+    m_favourites.removeDuplicates();
+    Q_EMIT favouritesChanged();
 }
 
-QVariantList Catalog::pinned() const
+QVariantList Catalog::favourites() const
 {
     QVariantList result;
-    for (const QString &key : m_pinned) {
+    for (const QString &key : m_favourites) {
         // One that was uninstalled is skipped, but remembered in case it comes back.
         const auto app = std::find_if(m_all.begin(), m_all.end(), [&](const CatalogApp &a) { return a.key == key; });
-        if (app != m_all.end() && result.size() < MostPinned) {
+        if (app != m_all.end()) {
             result << QVariantMap{{u"key"_s, app->key}, {u"name"_s, app->name}, {u"icon"_s, app->icon}};
         }
     }
     return result;
 }
 
-bool Catalog::togglePin(const QString &key)
+void Catalog::toggleFavourite(const QString &key)
 {
-    if (!m_pinned.removeOne(key)) {
-        if (pinned().size() >= MostPinned) {
-            return false;
-        }
-        m_pinned << key;
+    if (!m_favourites.removeOne(key)) {
+        m_favourites << key;
     }
-    Q_EMIT pinnedChanged();
-    Q_EMIT pinsEdited();
-    return true;
+    Q_EMIT favouritesChanged();
+    Q_EMIT favouritesEdited();
 }

@@ -188,8 +188,9 @@ To see the boot menu, press Esc or hold Shift while the computer starts. To alwa
 7. **Replace the start menu.** It goes with the desktop's taskbar. The side menu (Home button) takes its place, and Apps
    lists everything. Picked by the user:
    - **Search** in Apps: start typing, or press Y on a controller. It searches every app, whichever tab is open.
-   - **Pinned apps** at the top of the side menu, as a row of icons. Pin or unpin from an app's options in Apps
-     (right-click, long press, or X on a controller). The row is hidden while nothing is pinned.
+   - **Favourites** at the top of the side menu, as a row of icons, and as the first row on the home screen (in place
+     of recent apps). It's one list: change it in Apps (right-click, long press, or X on a controller) or in the home
+     screen's "Edit Home Screen". The side menu shows the first 7.
    - **Quick switches** in the side menu: Wi-Fi, Bluetooth, night light, do not disturb. One is hidden if the computer
      doesn't have that hardware.
    - **Status** line at the top of the side menu: battery (if there is one), free storage, and "update ready", which

@@ -63,7 +63,7 @@ Page {
                    anchors { right: parent.right; verticalCenter: parent.verticalCenter } }
         },
         StatusRow {},
-        PinnedRow {},
+        FavouritesRow {},
         Item { width: 1; height: Style.px(4) },
 
         // What you were using

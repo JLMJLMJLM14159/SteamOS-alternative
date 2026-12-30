@@ -68,34 +68,19 @@ private Q_SLOTS:
         catalog.setApps({apps().first()});
         QCOMPARE(catalog.tab(), u"All"_s);
     }
-    void pins()
+    void favourites()
     {
         Catalog catalog;
-        QSignalSpy edited(&catalog, &Catalog::pinsEdited);
+        QSignalSpy edited(&catalog, &Catalog::favouritesEdited);
         catalog.setApps(apps());
-        catalog.setPinnedKeys({u"steam"_s, u"gone"_s, u"chrome"_s});
+        catalog.setFavouriteKeys({u"steam"_s, u"gone"_s, u"chrome"_s});
         QCOMPARE(edited.count(), 0);
-        QCOMPARE(catalog.pinned().size(), 2);
-        QCOMPARE(catalog.pinned().first().toMap().value(u"name"_s), u"Steam"_s);
-        QVERIFY(catalog.togglePin(u"steam"_s));
-        QVERIFY(!catalog.isPinned(u"steam"_s));
-        QCOMPARE(catalog.pinnedKeys(), (QStringList{u"gone"_s, u"chrome"_s}));
+        QCOMPARE(catalog.favourites().size(), 2);
+        QCOMPARE(catalog.favourites().first().toMap().value(u"name"_s), u"Steam"_s);
+        catalog.toggleFavourite(u"steam"_s);
+        QVERIFY(!catalog.isFavourite(u"steam"_s));
+        QCOMPARE(catalog.favouriteKeys(), (QStringList{u"gone"_s, u"chrome"_s}));
         QCOMPARE(edited.count(), 1);
-    }
-    void fullRow()
-    {
-        QList<CatalogApp> many;
-        for (int i = 0; i < 9; ++i) {
-            many << CatalogApp{QString::number(i), QString::number(i), {}, {}, {}};
-        }
-        Catalog catalog;
-        catalog.setApps(many);
-        for (int i = 0; i < Catalog::MostPinned; ++i) {
-            QVERIFY(catalog.togglePin(QString::number(i)));
-        }
-        QVERIFY(!catalog.togglePin(u"8"_s));
-        QVERIFY(catalog.togglePin(u"0"_s));
-        QVERIFY(catalog.togglePin(u"8"_s));
     }
 };
 
