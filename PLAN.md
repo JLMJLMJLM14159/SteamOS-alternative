@@ -6,13 +6,14 @@ Status: built, and tested in the cloud. Next is the first laptop test: [Stage 0]
 | Folder | What it is |
 |---|---|
 | `menu/` | Side menu, notifications, app switching, controller helper |
-| `library/` | Makes Library entries for Steam games and Minecraft packs |
+| `library/` | Makes Apps entries for Steam games and Minecraft packs |
 | `screenshot/` | Screenshot app |
 | `settings/` | Our eight pages in Settings: Notifications, Sleep & Lock, Night Light, Startup Apps, Side Menu, Storage, Updates & About, More Settings |
 | `bigscreen-patch/` | Makes Bigscreen's Home button open our menu instead of its own |
 | `theme/` | Our login, lock, power and loading screens, and the colours for everything else |
 | `log/` | Saves a log when the menu crashes or freezes |
-| `image/` | Our Bazzite version, built by GitHub |
+| `image/` | The Vivid system, built by GitHub: `vivid/` is the name, logos and boot menu, `session/` the window bars |
+| `installer/` | The installer USB stick, and its automatic test |
 
 ## Goal
 
@@ -36,7 +37,7 @@ Nothing closes.
 - Install optional apps automatically. Discord, Chrome, Minecraft launchers and similar are installed only
   when you choose them
 - Use a separate desktop look. Bigscreen is the only interface, and normal apps such as Chrome open
-  inside it. The KDE desktop stays installed only as a repair tool
+  inside it. If something breaks, go back to the previous version
 - Draw Discord on top of the game (you chose instant switching)
 - Support other people's machines
 - Copy Steam's interface
@@ -139,9 +140,20 @@ This replaces the test-first order. The stages below now describe the parts and 
 "only if needed" and "after Stage 1 passes" no longer delay building. Each part can be turned off separately,
 because problems between Steam and the controller may only show up on the laptop.
 
-## Next: make it Vivid (planned, not built)
+## Vivid
 
-The system will be called **Vivid**. Nothing here gets built until you explicitly say so.
+The system is called **Vivid**. Status on 30 December 2026:
+
+| Part | Status |
+|---|---|
+| 1 to 4, 6, 7, 8 | Built and published. The menu parts passed on a test desktop |
+| 5, installer without a desktop | Built. Its automatic test is still to pass |
+| Start-up logo | On the `start-logo` branch until it's proven to start on a virtual computer |
+
+Not tested yet: Wi-Fi and Bluetooth switches, battery, a real keyboard being unplugged, a real controller's X, Y, LB
+and RB, how Steam, Discord and Chrome treat the X-only bar, and the hidden boot menu on a real computer.
+
+To see the boot menu, press Esc or hold Shift while the computer starts. To always show it, delete `/boot/grub2/custom.cfg`.
 
 1. **Only an X on windows.** Turn on Bigscreen's own "Window decorations" setting, with only a close button, and
    stop double-clicking the bar from shrinking the window. Apps still open filling the screen, and full-screen games
@@ -194,10 +206,10 @@ The system will be called **Vivid**. Nothing here gets built until you explicitl
 an app from the Library or background list) uses a short KDE job. When it ends while the menu is hidden, Qt thinks the
 program is finished and quits it. It counts as a normal exit, so the service doesn't restart it or save a log.
 - Fixed with `setQuitLockEnabled(false)` in `menu/src/main.cpp`. The same steps no longer make it quit.
-- Still planned: restart the menu after *any* exit that wasn't asked for, and log what gets started from it.
+- The menu now also restarts after any exit that wasn't asked for, and logs what gets started from it.
 - First reported when using Btrfs Assistant. Opening that app by itself didn't cause it in testing, so recheck it after
   the fix.
-- Small log fixes: it lists the VM's "spice vdagent tablet" as a controller, and looks for the wrong name for KIO.
+- The log no longer lists the VM's "spice vdagent tablet" as a controller, and finds KIO's version.
 
 **Stays as Bazzite:** the hidden system ID and file names (updates and the installer rely on them), the
 `universalblue` Secure Boot password (it belongs to their signed kernel), and the download address
