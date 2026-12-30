@@ -15,6 +15,8 @@ Nothing closes.
 - Sleep and resume, and work offline
 
 **Won't do**
+- Use a separate desktop look. Bigscreen is the only interface, and normal apps such as Chrome open
+  inside it. The KDE desktop stays installed only as a repair tool
 - Draw Discord on top of the game (you chose instant switching)
 - Support other people's machines
 - Copy Steam's interface
@@ -161,6 +163,9 @@ permanent with a personal copy of Steam's app shortcut (and its autostart entry,
 - the game and voice call keep running
 - the home screen can still be navigated by controller
 - the game does not react to presses made in the overlay
+
+Also check normal apps in Bigscreen: Chrome and Discord open from the home screen, pop-ups and second
+windows can be reached and closed, and typing works with a keyboard and the on-screen keyboard.
 
 **Then we decide:** all pass, skip Stage 2. Some fail, do Stage 2. If Bigscreen itself is unstable,
 move the later stages to plain KDE.
