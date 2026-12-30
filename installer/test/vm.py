@@ -140,7 +140,7 @@ if part == "tour":
     machine.picture("01-welcome")
     time.sleep(15)
     machine.picture("02-welcome")
-    machine.click(461, 471)  # Install
+    machine.click(461, 492)  # Install
     for number in range(3, 8):
         time.sleep(15)
         machine.picture(f"{number:02}-installer")
