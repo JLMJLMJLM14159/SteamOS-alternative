@@ -13,6 +13,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   LIVE: ghcr.io/ublue-os/bazzite:stable # what the USB stick runs
@@ -24,6 +25,12 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - name: Wait for the system image, if it's being built
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 20
+          while gh run list -w image.yml -L 5 --json status -q '.[].status' | grep -qv completed; do sleep 30; done
       - name: Make room
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/share/swift

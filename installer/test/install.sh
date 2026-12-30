@@ -27,7 +27,9 @@ KS
 cat /tmp/test.ks
 # Run from a USB stick, the installer only ever reads this file.
 cp /tmp/test.ks /usr/share/anaconda/interactive-defaults.ks
-timeout 2400 dbus-run-session -- anaconda --liveinst --cmdline </dev/null
+user=$(id -u liveuser)
+export PKEXEC_UID=$user XDG_RUNTIME_DIR=/run/user/$user DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$user/bus WAYLAND_DISPLAY=/run/user/$user/wayland-0
+timeout 2400 anaconda --liveinst --cmdline </dev/null
 code=$?
 echo "anaconda finished: $code"
 [ $code = 0 ] || for log in /tmp/anaconda.log /tmp/program.log /tmp/storage.log /tmp/anacoda_custom_logs/*; do echo "=== $log"; tail -n 60 "$log"; done
