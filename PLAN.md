@@ -148,10 +148,13 @@ The system is called **Vivid**. Status on 30 December 2026:
 |---|---|
 | 1 to 4, 6, 7, 8 | Built and published. The menu parts passed on a test desktop |
 | 5, installer without a desktop | Built. Its automatic test is still to pass |
-| Start-up logo | On the `start-logo` branch until it's proven to start on a virtual computer |
+| Start-up logo | Built. Started twice on a virtual computer, logo seen on screen |
 
 Not tested yet: Wi-Fi and Bluetooth switches, battery, a real keyboard being unplugged, a real controller's X, Y, LB
 and RB, how Steam, Discord and Chrome treat the X-only bar, and the hidden boot menu on a real computer.
+
+Every new system now has to start twice on a virtual computer before GitHub publishes it. One extra restart during the
+very first start is normal: Bazzite sets itself up for the hardware, then restarts.
 
 To see the boot menu, press Esc or hold Shift while the computer starts. To always show it, delete `/boot/grub2/custom.cfg`.
 
