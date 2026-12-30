@@ -1,6 +1,6 @@
 # Console session: design and staged plan
 
-Status: waiting for approval. Nothing has been built or installed.
+Status: approach approved, still adding ideas. No project code has been written.
 
 ## Goal
 
@@ -11,10 +11,13 @@ Nothing closes.
 **Must do**
 - Work with controller, mouse and keyboard, or touch
 - Show Steam games, non-Steam games and Minecraft packs in one library
-- Offer FPS limit, performance overlay, scaling, volume, brightness, Wi-Fi, Bluetooth and power
+- Open a side menu with one button: current game, open apps, home, library, settings, volume, brightness
+  and power
 - Sleep and resume, and work offline
 
 **Won't do**
+- Performance controls (FPS limit, overlay, scaling, power mode). Use each game's own settings. These can
+  be added later, for example for a handheld
 - Install optional apps automatically. Discord, Chrome, Minecraft launchers and similar are installed only
   when you choose them
 - Use a separate desktop look. Bigscreen is the only interface, and normal apps such as Chrome open
@@ -47,7 +50,7 @@ Read from its source code, not yet tested on hardware:
 | Game library | Any app shortcut marked `Game` appears in a Games row |
 | Controller navigation | Built in, and it turns itself off when another program uses the controller |
 
-So we need to build three small things: a library script, a gaming quick menu, and possibly a
+So we need to build three small things: a library script, a side menu, and possibly a
 controller helper.
 
 ## Where Steam Input fits
@@ -81,6 +84,19 @@ Not tested: Bazzite, Steam, Minecraft, Discord, a physical controller, sleep or 
    *Likely fix:* InputPlumber, which can sit between the controller and everything else.
 4. **Bigscreen updates may clash with Bazzite updates**, because it is added on top of the system.
    *Fix:* roll back, or remove the package.
+
+## Build order
+
+Status: still adding ideas. **Nothing gets built until the plan is declared finished.** Then:
+
+1. Build everything: our Bazzite version, controller helper, library and side menu.
+2. Test what can be tested in the cloud, with Bigscreen on a virtual screen.
+3. Install on the laptop, then run every stage's checks below, starting with Stage 1.
+4. Fix what fails.
+
+This replaces the test-first order. The stages below now describe the parts and their checks, so
+"only if needed" and "after Stage 1 passes" no longer delay building. Each part can be turned off separately,
+because problems between Steam and the controller may only show up on the laptop.
 
 ## Stages
 
@@ -175,7 +191,7 @@ move the later stages to plain KDE.
 ### After Stage 1 passes: our own Bazzite version
 
 Build a version of Bazzite with Bigscreen already included, using Universal Blue's template. GitHub builds
-it and keeps it in its package storage. Our library, quick menu and settings are added as they are finished.
+it and keeps it in its package storage. Our library, side menu and settings are added as they are finished.
 It adds no optional apps; Steam is there because Bazzite includes it.
 
 **Passes when:** a normal Bazzite install can switch to it with one command, Bigscreen starts, and
@@ -201,16 +217,21 @@ running the script twice creates no duplicates.
 
 **Undo:** a remove option deletes only shortcuts the script made. It can also preview changes first.
 
-### Stage 4: Gaming quick menu
+### Stage 4: Side menu
 
-First, we test FPS limits and scaling on one Steam game and one Minecraft pack, because gamescope can
-clash with Steam's overlay and controller input. Then I build a controller-friendly menu with the
-controls that work.
+Replace Bigscreen's basic left-side menu with our own, opened by the same Home button. It is our own design
+in Bigscreen's style. Sketch, which may change: `sketches/side-menu.png`.
 
-**Passes when:** each control visibly works, and turning everything off returns the game to normal.
-Controls your hardware lacks are hidden.
+- Time, Wi-Fi, battery and power
+- Current game, time played, resume and close
+- Other open apps
+- Home, Library and Settings
+- Volume and brightness
 
-**Undo:** remove the menu. Per-game settings are stored separately and can be reset.
+**Passes when:** it opens over a game, every item works by controller, keyboard, mouse and touch, and
+closing it returns to the game. Controls your hardware lacks are hidden.
+
+**Undo:** switch back to Bigscreen's own menu.
 
 ### Stage 5: Everyday use
 
