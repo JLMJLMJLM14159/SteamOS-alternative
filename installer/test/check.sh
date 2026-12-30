@@ -1,0 +1,24 @@
+#!/usr/bin/bash
+# Runs inside the installed system, on the virtual computer.
+exec >/dev/ttyS0 2>&1
+until systemctl is-active -q graphical.target; do sleep 2; done
+sleep 45
+echo "TEST: ready"
+bootc status
+rpm-ostree status
+df -h / /var /boot
+systemctl --failed --no-pager
+journalctl -b --no-pager -u plasmalogin | tail -n 40
+for _ in $(seq 90); do user=$(pgrep -u tester -x plasmashell) && break; sleep 2; done
+if [ -z "$user" ]; then echo "TEST: failed to log in"; journalctl -b --no-pager -p warning | tail -n 120; else
+    sleep 25
+    echo "TEST: logged in"
+    ps -u tester -o args= | grep -E 'console-|plasmashell|kwin_wayland' | grep -v grep
+    run() { runuser -u tester -- env XDG_RUNTIME_DIR=/run/user/$(id -u tester) DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u tester)/bus "$@"; }
+    run systemctl --user --failed --no-pager
+    run systemctl --user status console-menu.service --no-pager | head -n 30
+    run journalctl --user -b --no-pager -u console-menu -u plasma-plasmashell | tail -n 60
+fi
+echo "TEST: checked"
+sleep 40
+poweroff
