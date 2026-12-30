@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Description": "What opens when you log in",
+        "FormFactors": [ "mediacenter" ],
+        "Icon": "system-run-symbolic",
+        "Name": "Startup Apps"
+    },
+    "X-KDE-System-Settings-Parent-Category": "personalization",
+    "X-KDE-Weight": 45
+}

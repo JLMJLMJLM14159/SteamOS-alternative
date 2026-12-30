@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Description": "Space on each drive",
+        "FormFactors": [ "mediacenter" ],
+        "Icon": "drive-harddisk-symbolic",
+        "Name": "Storage"
+    },
+    "X-KDE-System-Settings-Parent-Category": "personalization",
+    "X-KDE-Weight": 45
+}

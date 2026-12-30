@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Description": "Users, language, accessibility and more",
+        "FormFactors": [ "mediacenter" ],
+        "Icon": "settings-configure",
+        "Name": "More Settings"
+    },
+    "X-KDE-System-Settings-Parent-Category": "personalization",
+    "X-KDE-Weight": 45
+}

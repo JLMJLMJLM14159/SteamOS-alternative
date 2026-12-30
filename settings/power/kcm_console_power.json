@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Description": "When the screen turns off, sleeps and locks",
+        "FormFactors": [ "mediacenter" ],
+        "Icon": "system-suspend-symbolic",
+        "Name": "Sleep & Lock"
+    },
+    "X-KDE-System-Settings-Parent-Category": "personalization",
+    "X-KDE-Weight": 45
+}

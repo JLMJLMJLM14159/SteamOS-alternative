@@ -8,7 +8,7 @@ Status: built, and tested in the cloud. Next is the first laptop test: [Stage 0]
 | `menu/` | Side menu, notifications, app switching, controller helper |
 | `library/` | Makes Library entries for Steam games and Minecraft packs |
 | `screenshot/` | Screenshot app |
-| `settings/` | Notifications page in Settings |
+| `settings/` | Our eight pages in Settings: Notifications, Sleep & Lock, Night Light, Startup Apps, Side Menu, Storage, Updates & About, More Settings |
 | `bigscreen-patch/` | Makes Bigscreen's Home button open our menu instead of its own |
 | `theme/` | Our login, lock, power and loading screens, and the colours for everything else |
 | `log/` | Saves a log when the menu crashes or freezes |
@@ -101,6 +101,7 @@ Tested in real Bigscreen 6.7.5 on a virtual screen:
 | Screenshot: copy, save, not covering the game | Passed, with a stand-in picture |
 | If the menu crashes or freezes, a message says so, a log is saved and it can be restarted | Passed, with a stand-in for the system's service manager |
 | Alt+Tab goes back to the desktop, even after a crash | Passed |
+| Settings pages work with only the keyboard, and save to KDE's own settings files | Passed, with stand-ins for Bazzite's updater and power service |
 | Lock screen: wrong and empty passwords stay locked, the right one unlocks | Passed, with a real password check |
 | Login page: wrong password, someone else, choosing what opens | Passed, in KDE's test mode |
 | If our login page can't load or crashes, KDE's normal one opens; the same for the lock screen | Passed, with a stand-in for the normal login page |

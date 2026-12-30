@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Description": "Warmer colours in the evening",
+        "FormFactors": [ "mediacenter" ],
+        "Icon": "redshift-status-on",
+        "Name": "Night Light"
+    },
+    "X-KDE-System-Settings-Parent-Category": "personalization",
+    "X-KDE-Weight": 45
+}

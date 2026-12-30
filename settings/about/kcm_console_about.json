@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Description": "Version, updates and this computer",
+        "FormFactors": [ "mediacenter" ],
+        "Icon": "help-about-symbolic",
+        "Name": "Updates & About"
+    },
+    "X-KDE-System-Settings-Parent-Category": "personalization",
+    "X-KDE-Weight": 45
+}

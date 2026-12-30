@@ -48,6 +48,9 @@ Please check these, because I couldn't test them without your laptop:
 - [ ] Battery, Wi-Fi and brightness show in the menu
 - [ ] Discord turns red and shows a card when someone messages you
 - [ ] Sleep and wake work
+- [ ] Settings, then **Sleep & Lock**: turn off **Always stay awake**, and the screen turns off after the time you pick
+- [ ] Settings, then **Updates & About**: **Update now** finishes, and the version is right
+- [ ] Settings, then **Night Light**: the screen gets warmer
 - [ ] The login page takes your password and opens Bigscreen
 - [ ] The lock screen looks like the side menu and unlocks
 - [ ] Settings and password prompts are dark like the menu

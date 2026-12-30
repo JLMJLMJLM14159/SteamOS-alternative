@@ -5,3 +5,7 @@ Pressable 1.0 Pressable.qml
 ActionRow 1.0 ActionRow.qml
 SignIn 1.0 SignIn.qml
 SignInRow 1.0 SignInRow.qml
+SettingsPage 1.0 SettingsPage.qml
+SettingsHeading 1.0 SettingsHeading.qml
+SettingsNote 1.0 SettingsNote.qml
+SettingsChoice 1.0 SettingsChoice.qml

@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Description": "Controller helper, games list and logs",
+        "FormFactors": [ "mediacenter" ],
+        "Icon": "sidebar-expand-left-symbolic",
+        "Name": "Side Menu"
+    },
+    "X-KDE-System-Settings-Parent-Category": "personalization",
+    "X-KDE-Weight": 45
+}
