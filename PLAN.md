@@ -256,8 +256,16 @@ in Bigscreen's style. Sketch, which may change: `sketches/side-menu.png`.
 - Controller presses used in the menu must not reach the game
 
 **Needs attention**
-- An app that asks for attention turns red in the menu, with a "Needs attention" label, and stays red until
+- An app that asks for attention or sends a notification turns red in the menu, with a "Needs attention" label, and stays red until
   you view it
+
+**Notification overlay** (`sketches/notification-overlay.png`)
+- A notification from another app shows as a small card in the top-right corner for about 5 seconds, over
+  games too. The app you are already viewing doesn't show one
+- It never takes focus, pauses the game or uses controller presses. Click or tap it to open the app; with a
+  controller, open the menu and pick the red app
+- On by default. Settings can turn it off for games or for single apps; those apps still turn red
+- Bigscreen's code has no notification pop-ups of its own, so we build this part
 
 **Sound page** (`sketches/sound.png`)
 - Choose the default speaker and microphone, and set each app's volume
