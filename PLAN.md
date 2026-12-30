@@ -171,13 +171,16 @@ The system will be called **Vivid**. Nothing here gets built until you explicitl
    - Settings, Side Menu: "Look for new games" becomes "Look for new apps and games".
 
 7. **Replace the start menu.** It goes with the desktop's taskbar. The side menu (Home button) takes its place, and Apps
-   lists everything. Ideas for what else goes there, **not picked yet**:
-   - Search: start typing in Apps to find an app *(suggested)*
-   - Pinned apps at the top of the side menu *(suggested)*
-   - Recently used apps, to reopen the last few *(suggested)*
-   - Quick switches: Wi-Fi, Bluetooth, night light, do not disturb
-   - Recent downloads and screenshots
-   - Battery, storage space and "update ready"
+   lists everything. Picked by the user:
+   - **Search** in Apps: start typing, or press Y on a controller. It searches every app, whichever tab is open.
+   - **Pinned apps** at the top of the side menu, as a row of icons. Pin or unpin from an app's options in Apps
+     (right-click, long press, or X on a controller). The row is hidden while nothing is pinned.
+   - **Quick switches** in the side menu: Wi-Fi, Bluetooth, night light, do not disturb. One is hidden if the computer
+     doesn't have that hardware.
+   - **Status** line at the top of the side menu: battery (if there is one), free storage, and "update ready", which
+     opens the Updates page. Storage turns red when it's nearly full.
+   - Not picked: recently used apps, recent downloads and screenshots.
+   - *Check:* the side menu still fits on an 800-pixel-high screen, and X and Y aren't already used in it.
 
 8. **No on-screen keyboard when a real one is connected.** Look for a keyboard at start-up and whenever something is
    plugged in, unplugged or connected by Bluetooth. If there is one, the on-screen keyboard doesn't pop up by itself.
