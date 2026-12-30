@@ -16,6 +16,9 @@ Nothing closes.
 - Sleep and resume, and work offline
 
 **Won't do**
+- Features for one particular app or game. The library may read launchers' game lists, but the interface treats
+  every app the same
+- Hiding launchers automatically, play sets, world backups or video clips
 - Performance controls (FPS limit, overlay, scaling, power mode). Use each game's own settings. These can
   be added later, for example for a handheld
 - Install optional apps automatically. Discord, Chrome, Minecraft launchers and similar are installed only
@@ -97,6 +100,11 @@ Status: still adding ideas. **Nothing gets built until the plan is declared fini
 This replaces the test-first order. The stages below now describe the parts and their checks, so
 "only if needed" and "after Stage 1 passes" no longer delay building. Each part can be turned off separately,
 because problems between Steam and the controller may only show up on the laptop.
+
+## Decide after the first laptop test
+
+- Using the controller as a mouse in normal apps. First find out what Steam does with the controller, then
+  work around it
 
 ## Stages
 
@@ -230,11 +238,38 @@ in Bigscreen's style. Sketch, which may change: `sketches/side-menu.png`.
 - Open apps: anything with a window, including minimized ones
 - In the background: apps with a tray icon but no window, then apps still running with neither. System
   services are left out
-- Every app row has a small ✕ (normal close) and a red force-quit button; the current game has force quit
+- Every app row has a small ✕ (normal close) and a force-quit button; the current game has force quit
   too. Force quit always asks first (`sketches/side-menu-force-quit.png`)
 - Force quit must stop only the chosen app, for example a Steam game without stopping Steam
 - Home, Library and Settings
-- Volume and brightness
+- Volume, brightness and music controls (previous, play/pause, next)
+
+**Order and switching**
+- Both app lists are alphabetical, and the current game is in the list too. Opening or viewing an app never
+  changes the order
+- Double-tap Home goes to the next open app in that order, then wraps round: Chrome, Discord, Minecraft,
+  Chrome. Alt+Tab uses the same order. Background apps are skipped because they have no window
+
+**Focus**
+- Opening the menu takes focus from the current app, as if you had clicked another window, without hiding
+  it. Games that pause on lost focus, such as Minecraft, then show their pause menu
+- Controller presses used in the menu must not reach the game
+
+**Needs attention**
+- An app that asks for attention turns red in the menu, with a "Needs attention" label, and stays red until
+  you view it
+
+**Sound page** (`sketches/sound.png`)
+- Choose the default speaker and microphone, and set each app's volume
+
+**Settings** (`sketches/settings-notifications.png`)
+- Opens full screen. Includes notifications: which apps can show pop-ups, whether they show during games,
+  and recent ones
+
+**Screenshot app** (`sketches/screenshot-app.png`)
+- Print Screen captures the screen without saving it or interrupting the game
+- A Screenshot app joins the open apps in red. It shows the picture with Copy, Save to disk and Cancel
+- Nothing is written to disk unless you choose Save. Several screenshots wait in the same app
 
 **Passes when:** it opens over a game, apps appear under the right heading, force quit stops only the
 chosen app, every item works by controller, keyboard, mouse and touch, and
