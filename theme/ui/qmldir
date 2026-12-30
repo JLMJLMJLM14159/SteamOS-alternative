@@ -1,0 +1,7 @@
+module org.consolesession.ui
+singleton Style 1.0 Style.qml
+Words 1.0 Words.qml
+Pressable 1.0 Pressable.qml
+ActionRow 1.0 ActionRow.qml
+SignIn 1.0 SignIn.qml
+SignInRow 1.0 SignInRow.qml

@@ -10,6 +10,7 @@ Status: built, and tested in the cloud. Next is the first laptop test: [Stage 0]
 | `screenshot/` | Screenshot app |
 | `settings/` | Notifications page in Settings |
 | `bigscreen-patch/` | Makes Bigscreen's Home button open our menu instead of its own |
+| `theme/` | Our login, lock, power and loading screens, and the colours for everything else |
 | `log/` | Saves a log when the menu crashes or freezes |
 | `image/` | Our Bazzite version, built by GitHub |
 
@@ -100,8 +101,16 @@ Tested in real Bigscreen 6.7.5 on a virtual screen:
 | Screenshot: copy, save, not covering the game | Passed, with a stand-in picture |
 | If the menu crashes or freezes, a message says so, a log is saved and it can be restarted | Passed, with a stand-in for the system's service manager |
 | Alt+Tab goes back to the desktop, even after a crash | Passed |
+| Lock screen: wrong and empty passwords stay locked, the right one unlocks | Passed, with a real password check |
+| Login page: wrong password, someone else, choosing what opens | Passed, in KDE's test mode |
+| If our login page can't load or crashes, KDE's normal one opens; the same for the lock screen | Passed, with a stand-in for the normal login page |
+| Power screen: every choice shows, the countdown stops when you move, Restart reaches KDE | Passed, with a stand-in for the system's power service |
 
-Not tested: a real controller, Steam, Minecraft, Bazzite, sleep, battery, Wi-Fi and brightness, and the GitHub build.
+Not tested: a real controller, Steam, Minecraft, Bazzite, sleep, battery, Wi-Fi and brightness, a real login through our page,
+and the GitHub build.
+
+Left as they are: the start-up logo before the login page (changing it means rebuilding the files Bazzite boots from),
+and the insides of other people's apps.
 
 ## Main risks
 

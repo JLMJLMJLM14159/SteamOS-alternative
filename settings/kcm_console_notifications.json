@@ -2,7 +2,7 @@
     "KPlugin": {
         "Description": "Choose which notifications can pop up",
         "FormFactors": [ "mediacenter" ],
-        "Icon": "preferences-desktop-notification",
+        "Icon": "notifications-symbolic",
         "Name": "Notifications"
     },
     "X-KDE-System-Settings-Parent-Category": "personalization",

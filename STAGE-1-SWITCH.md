@@ -23,7 +23,8 @@ sudo bootc switch ghcr.io/jlmjlmjlm14159/steamos-alternative:latest
 systemctl reboot
 ```
 
-At the login screen, open the session list and pick **Plasma Bigscreen**. It's remembered next time.
+You'll see our own login page. **Opens** should already say **Plasma Bigscreen**; if not, select it to change it. Use a
+keyboard here, because controllers only work after you log in.
 
 ## 3. Try it
 
@@ -47,6 +48,9 @@ Please check these, because I couldn't test them without your laptop:
 - [ ] Battery, Wi-Fi and brightness show in the menu
 - [ ] Discord turns red and shows a card when someone messages you
 - [ ] Sleep and wake work
+- [ ] The login page takes your password and opens Bigscreen
+- [ ] The lock screen looks like the side menu and unlocks
+- [ ] Settings and password prompts are dark like the menu
 
 For anything that fails, save a log straight afterwards and send me the newest file in the **Side menu logs**
 folder in your home folder:
@@ -79,7 +83,34 @@ kwriteconfig6 --file console-sessionrc --group General --key ControllerHelper --
 systemctl --user restart console-menu
 ```
 
-**The screen is unusable.** Log out and pick **Plasma** instead of Plasma Bigscreen at the login screen.
+**The screen is unusable.** Log out, then change **Opens** to **Plasma** on the login page.
+
+**The login page doesn't work.** If ours can't start or crashes, KDE's normal one opens by itself. If it's stuck instead, press
+Ctrl+Alt+F3, log in there with your name and password, and run this to always use KDE's normal page. It changes one
+setting in `/etc`:
+
+```bash
+sudo mkdir -p /etc/systemd/user/plasma-login.service.d && sudo ln -sf /dev/null /etc/systemd/user/plasma-login.service.d/console-login.conf
+```
+
+```bash
+systemctl reboot
+```
+
+Undo that, to get ours back after a restart:
+
+```bash
+sudo rm /etc/systemd/user/plasma-login.service.d/console-login.conf
+```
+
+You can also restart and pick the previous version in the boot menu.
+
+**Settings and prompts are still light.** This happens if you used Bigscreen before this version. Run this, then log out and in.
+It only makes KDE load its theme again:
+
+```bash
+rm ~/.config/kdedefaults/package
+```
 
 ## Undo
 

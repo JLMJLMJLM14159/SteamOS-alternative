@@ -5,9 +5,13 @@ ARG BASE=ghcr.io/ublue-os/bazzite:stable
 # The Fedora version BASE is made from. The GitHub build looks this up by itself.
 ARG FEDORA
 
+# 0. Look up which KDE login program Bazzite has, so ours is built from the same version.
+FROM ${BASE} AS bazzite
+RUN rpm -q --qf '%{version}' plasma-login-manager > /login-version && test -s /login-version
+
 # 1. Compile our programs on plain Fedora, so no build tools end up on the laptop.
 FROM registry.fedoraproject.org/fedora:${FEDORA} AS build
-RUN dnf -y install cmake ninja-build gcc-c++ python3 \
+RUN dnf -y install cmake ninja-build gcc-c++ python3 git-core dnf5-plugins \
     'cmake(ECM)' 'cmake(Qt6Quick)' 'cmake(Qt6QuickControls2)' 'cmake(Qt6Concurrent)' \
     'cmake(KF6Config)' 'cmake(KF6GlobalAccel)' 'cmake(KF6Service)' 'cmake(KF6KIO)' 'cmake(KF6KCMUtils)' \
     'cmake(KF6PulseAudioQt)' 'cmake(KF6ItemModels)' 'cmake(LibTaskManager)'
@@ -21,19 +25,36 @@ RUN cmake -S /src/menu -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INS
     && install -Dm755 /src/log/console-log /out/usr/bin/console-log \
     && install -Dm644 /src/log/console-log.service /out/usr/lib/systemd/user/console-log.service
 
+# KDE's login program with our page in it. Only that one program is used; the rest of Bazzite's login stays as it is.
+COPY --from=bazzite /login-version /login-version
+RUN dnf -y builddep plasma-login-manager \
+    && git clone -q --depth 1 --branch "v$(cat /login-version)" https://github.com/KDE/plasma-login-manager /login \
+    && python3 -I /src/theme/login/patch-source.py /login \
+    && cmake -S /login -B /login/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF \
+    && cmake --build /login/build --target plasma-login-greeter \
+    && install -Dm755 /login/build/bin/plasma-login-greeter /out/usr/libexec/console-login-greeter \
+    && install -Dm755 /src/theme/login/console-login /out/usr/libexec/console-login
+
 # 2. Add Bigscreen and our programs to Bazzite.
 FROM ${BASE}
 RUN dnf5 -y install plasma-bigscreen layer-shell-qt && dnf5 clean all && rm -rf /var/lib/dnf /var/cache/* /var/log/dnf*
 COPY --from=build /out/usr/ /usr/
 COPY image/files/ /
 COPY bigscreen-patch/ /tmp/bigscreen-patch/
+COPY theme/ /tmp/theme/
 # Each check stops the build, so a broken image is never published and the laptop keeps the last good one.
 RUN set -eu; \
     python3 -I /tmp/bigscreen-patch/apply.py /usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui; \
-    rm -r /tmp/bigscreen-patch; \
+    sh /tmp/theme/install.sh /usr/lib64/qt6/qml; \
+    rm -r /tmp/bigscreen-patch /tmp/theme; \
+    session=$(basename "$(ls /usr/share/wayland-sessions/*bigscreen*.desktop | head -n1)"); test -n "$session"; \
+    login=/usr/lib/plasmalogin/defaults.conf; grep -qx '\[Greeter\]' "$login"; \
+    sed -i -e '/^PreselectedSession=/d' -e "s/^\[Greeter\]\$/&\nPreselectedSession=$session/" "$login"; \
+    grep -qx 'ExecStart=/usr/libexec/plasma-login-greeter' /usr/lib/systemd/user/plasma-login.service; \
+    test -x /usr/libexec/plasma-login-greeter; \
+    QT_QPA_PLATFORM=offscreen /usr/libexec/console-login-greeter --help >/dev/null; \
     QT_QPA_PLATFORM=offscreen console-menu --help >/dev/null; \
     page=$(find /usr/lib64 -name kcm_console_notifications.so); test -n "$page"; \
-    if ldd /usr/bin/console-menu /usr/bin/console-screenshot "$page" | grep 'not found'; then exit 1; fi; \
-    ls /usr/share/wayland-sessions/ | grep -i bigscreen; \
+    if ldd /usr/bin/console-menu /usr/bin/console-screenshot /usr/libexec/console-login-greeter "$page" | grep 'not found'; then exit 1; fi; \
     test -e /usr/lib/systemd/user/console-menu.service; \
     bootc container lint
