@@ -127,7 +127,7 @@ don't run disk tools on it.
 - [ ] Steam opens
 - [ ] Closing the lid and reopening it wakes the laptop
 
-Don't install Bigscreen yet. That's Stage 1.
+Don't install Bigscreen yourself. [Stage 1](STAGE-1-SWITCH.md) adds it.
 
 ## Undo everything
 

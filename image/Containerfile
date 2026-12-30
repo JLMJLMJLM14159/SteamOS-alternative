@@ -1,0 +1,37 @@
+# Bazzite (KDE) plus Plasma Bigscreen and our side menu.
+# Build from the top of the repository: podman build -f image/Containerfile --build-arg FEDORA=44 .
+
+ARG BASE=ghcr.io/ublue-os/bazzite:stable
+# The Fedora version BASE is made from. The GitHub build looks this up by itself.
+ARG FEDORA
+
+# 1. Compile our programs on plain Fedora, so no build tools end up on the laptop.
+FROM registry.fedoraproject.org/fedora:${FEDORA} AS build
+RUN dnf -y install cmake ninja-build gcc-c++ python3 \
+    'cmake(ECM)' 'cmake(Qt6Quick)' 'cmake(Qt6QuickControls2)' 'cmake(Qt6Concurrent)' \
+    'cmake(KF6Config)' 'cmake(KF6GlobalAccel)' 'cmake(KF6Service)' 'cmake(KF6KIO)' 'cmake(KF6KCMUtils)' \
+    'cmake(KF6PulseAudioQt)' 'cmake(KF6ItemModels)' 'cmake(LibTaskManager)'
+COPY . /src
+RUN cmake -S /src/menu -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    && cmake --build /build \
+    && QT_QPA_PLATFORM=offscreen ctest --test-dir /build --output-on-failure \
+    && python3 /src/library/tests/test_library.py \
+    && DESTDIR=/out cmake --install /build \
+    && install -Dm755 /src/library/console-library /out/usr/bin/console-library
+
+# 2. Add Bigscreen and our programs to Bazzite.
+FROM ${BASE}
+RUN dnf5 -y install plasma-bigscreen layer-shell-qt && dnf5 clean all && rm -rf /var/lib/dnf /var/cache/* /var/log/dnf*
+COPY --from=build /out/usr/ /usr/
+COPY image/files/ /
+COPY bigscreen-patch/apply.py /tmp/apply.py
+# Each check stops the build, so a broken image is never published and the laptop keeps the last good one.
+RUN set -eu; \
+    python3 -I /tmp/apply.py /usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui; \
+    rm /tmp/apply.py; \
+    QT_QPA_PLATFORM=offscreen console-menu --help >/dev/null; \
+    ! ldd /usr/bin/console-menu /usr/bin/console-screenshot \
+        "$(find /usr/lib64 -name kcm_console_notifications.so)" | grep 'not found'; \
+    ls /usr/share/wayland-sessions/ | grep -i bigscreen; \
+    test -e /usr/lib/systemd/user/console-menu.service; \
+    bootc container lint

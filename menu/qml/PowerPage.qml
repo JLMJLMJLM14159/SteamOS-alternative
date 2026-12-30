@@ -5,6 +5,7 @@ Page {
     id: root
     required property var confirm
     readonly property string warning: "Open apps will be asked to close. Anything you haven't saved may be lost."
+    locked: confirm.visible
     onBack: menu.page = "menu"
 
     PageTitle { text: "Power" }

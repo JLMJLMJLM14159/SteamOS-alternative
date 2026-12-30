@@ -2,5 +2,5 @@
 Type=Application
 Name=Screenshot
 Exec=/usr/bin/console-screenshot
-Icon=camera-photo
+Icon=spectacle
 NoDisplay=true

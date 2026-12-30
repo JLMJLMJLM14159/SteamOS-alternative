@@ -15,7 +15,7 @@ Page {
             label: modelData.name
             icon: "audio-volume-high-symbolic"
             chosen: modelData.chosen
-            onActivated: { sound.chooseSpeaker(modelData.index); Qt.callLater(root.move, 0) }
+            onActivated: sound.chooseSpeaker(modelData.index)
         }
     }
     Heading { text: "Microphone"; visible: microphones.count > 0 }
@@ -27,7 +27,7 @@ Page {
             label: modelData.name
             icon: "audio-input-microphone-symbolic"
             chosen: modelData.chosen
-            onActivated: { sound.chooseMicrophone(modelData.index); Qt.callLater(root.move, 0) }
+            onActivated: sound.chooseMicrophone(modelData.index)
         }
     }
     Heading { text: "App volume" }

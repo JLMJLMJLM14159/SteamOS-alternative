@@ -1,0 +1,10 @@
+[General]
+count=1
+rules=console-screenshot
+
+[console-screenshot]
+Description=New screenshots wait in the background instead of covering your game
+minimize=true
+minimizerule=3
+wmclass=org.consolesession.screenshot
+wmclassmatch=1

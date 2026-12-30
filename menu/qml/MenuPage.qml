@@ -32,24 +32,7 @@ Page {
     }
 
     onBack: menu.close()
-
-    // When the selected row goes away (its app closed), select the nearest one left.
-    Connections {
-        target: apps
-        function onCurrentChanged() { Qt.callLater(root.keepFocus) }
-    }
-    Connections {
-        target: apps.open
-        function onCountChanged() { Qt.callLater(root.keepFocus) }
-    }
-    Connections {
-        target: apps.background
-        function onCountChanged() { Qt.callLater(root.keepFocus) }
-    }
-    function keepFocus() {
-        if (menu.visible && visible && !confirm.visible && !rows(contentItem).some(row => row.activeFocus))
-            start()
-    }
+    locked: confirm.visible
 
     Timer { running: menu.visible; interval: 1000; repeat: true; onTriggered: root.now = new Date() }
 

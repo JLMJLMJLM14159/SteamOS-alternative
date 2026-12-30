@@ -23,7 +23,7 @@ QtObject {
         height: 800
         visible: menu.visible
         onHeightChanged: Style.unit = Math.max(0.6, Math.min(height / 800, width / 900))
-        onVisibleChanged: if (visible) { slide.restart(); content.start() } else confirm.finish(false)
+        onVisibleChanged: if (visible) { slide.restart(); Qt.callLater(content.start) } else confirm.finish(false)
 
         FocusScope {
             id: content
@@ -86,7 +86,7 @@ QtObject {
         }
         Connections {
             target: menu
-            function onPageChanged() { if (menu.visible) content.start() }
+            function onPageChanged() { if (menu.visible) Qt.callLater(content.start) }
         }
     }
 }

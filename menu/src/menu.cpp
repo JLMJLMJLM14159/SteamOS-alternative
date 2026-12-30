@@ -16,6 +16,7 @@
 #include <QAction>
 #include <QCoreApplication>
 #include <QDBusConnection>
+#include <QDBusMessage>
 #include <QKeyEvent>
 #include <QStandardPaths>
 #include <QWindow>
@@ -24,6 +25,7 @@ using namespace Qt::StringLiterals;
 
 static constexpr int DoublePressTime = 400;
 static const QString s_component = u"console-menu"_s;
+static const QStringList s_shortcuts{u"next-app"_s, u"previous-app"_s, u"screenshot"_s};
 
 static KConfigGroup savedShortcuts()
 {
@@ -60,9 +62,9 @@ bool Menu::start()
     if (!bus.registerService(u"org.consolesession.Menu"_s)) {
         return false;
     }
-    addShortcut(u"next-app"_s, u"Next open app"_s, Qt::ALT | Qt::Key_Tab, &Menu::NextApp);
-    addShortcut(u"previous-app"_s, u"Previous open app"_s, Qt::ALT | Qt::SHIFT | Qt::Key_Tab, &Menu::PreviousApp);
-    addShortcut(u"screenshot"_s, u"Take a screenshot"_s, Qt::Key_Print, &Menu::Screenshot);
+    addShortcut(s_shortcuts[0], u"Next open app"_s, Qt::ALT | Qt::Key_Tab, &Menu::NextApp);
+    addShortcut(s_shortcuts[1], u"Previous open app"_s, Qt::ALT | Qt::SHIFT | Qt::Key_Tab, &Menu::PreviousApp);
+    addShortcut(s_shortcuts[2], u"Take a screenshot"_s, Qt::Key_Print, &Menu::Screenshot);
     m_apps->refreshBackground();
     // The library tool only writes shortcuts it made itself.
     const QString tool = QStandardPaths::findExecutable(u"console-library"_s);
@@ -102,25 +104,37 @@ void Menu::addShortcut(const QString &name, const QString &text, const QKeySeque
 void Menu::restoreShortcuts()
 {
     KConfigGroup saved = savedShortcuts();
-    if (saved.keyList().isEmpty()) {
+    const QStringList entries = saved.keyList();
+    if (entries.isEmpty()) {
         return;
     }
-    KGlobalAccel::cleanComponent(s_component);
-    const QStringList entries = saved.keyList();
+    KGlobalAccel::self(); // teaches D-Bus how to send key lists
+    const auto ask = [](const QString &method, const QVariantList &arguments) {
+        auto message = QDBusMessage::createMethodCall(u"org.kde.kglobalaccel"_s, u"/kglobalaccel"_s, u"org.kde.KGlobalAccel"_s, method);
+        message.setArguments(arguments);
+        const QDBusMessage reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 2000);
+        if (reply.type() == QDBusMessage::ErrorMessage) {
+            qWarning() << "Couldn't restore shortcuts:" << reply.errorMessage();
+            return false;
+        }
+        return true;
+    };
+    // The keys have to be free before their owners can have them back.
+    for (const QString &name : s_shortcuts) {
+        if (!ask(u"unregister"_s, {s_component, name})) {
+            return; // keep the note, so this can be tried again
+        }
+    }
     for (const QString &entry : entries) {
         const QStringList parts = saved.readEntry(entry, QStringList());
         if (parts.size() < 5) {
             continue;
         }
-        QAction owner(parts[3]);
-        owner.setObjectName(parts[1]);
-        owner.setProperty("componentName", parts[0]);
-        owner.setProperty("componentDisplayName", parts[2]);
         QList<QKeySequence> keys;
         for (const QString &key : parts.mid(4)) {
             keys << QKeySequence(key, QKeySequence::PortableText);
         }
-        KGlobalAccel::self()->setShortcut(&owner, keys, KGlobalAccel::NoAutoloading);
+        ask(u"setForeignShortcutKeys"_s, {parts.mid(0, 4), QVariant::fromValue(keys)});
     }
     saved.deleteGroup();
     saved.sync();
@@ -231,7 +245,10 @@ void Menu::openSettings(const QString &module)
 void Menu::Screenshot()
 {
     takeScreenshot(this, [this] {
-        m_apps->markAttention(u"org.consolesession.screenshot"_s);
+        const QString app = u"org.consolesession.screenshot"_s;
+        m_apps->markAttention(app);
+        m_notifications->Notify(u"Screenshot"_s, 0, QString(), u"Screenshot taken"_s, u"Open it from the menu to copy or save it."_s, {},
+                                {{u"desktop-entry"_s, app}}, -1);
     });
 }
 

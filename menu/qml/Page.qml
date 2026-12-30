@@ -7,12 +7,32 @@ Flickable {
 
     default property alias content: column.data
     signal back()
+    property bool locked: false // while a question is open, it has the focus
+    property int lastRow: 0
 
     contentHeight: column.implicitHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds
 
+    // Rows come and go as apps open and close. If the selected one goes, select its neighbour.
+    function keepFocus() {
+        if (!menu.visible || !visible || locked)
+            return
+        const all = rows(column)
+        if (all.length && !all.some(row => row.activeFocus))
+            all[Math.max(0, Math.min(lastRow, all.length - 1))].forceActiveFocus()
+    }
+    Connections {
+        target: root.Window.window
+        function onActiveFocusItemChanged() {
+            const now = root.visible ? root.rows(column).findIndex(row => row.activeFocus) : -1
+            if (now >= 0)
+                root.lastRow = now
+        }
+    }
+
     function rows(item) {
+        column.forceLayout()
         let found = []
         for (const child of item.children) {
             if (child.isMenuRow)
@@ -32,6 +52,7 @@ Flickable {
     }
     function focusFirst() {
         contentY = 0
+        lastRow = 0
         const all = rows(column)
         if (all.length)
             all[0].forceActiveFocus()
@@ -55,5 +76,7 @@ Flickable {
     Column {
         id: column
         width: root.width
+        onChildrenChanged: Qt.callLater(root.keepFocus)
+        onImplicitHeightChanged: Qt.callLater(root.keepFocus)
     }
 }

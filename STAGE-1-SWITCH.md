@@ -1,0 +1,100 @@
+# Stage 1: Switch Bazzite to our version
+
+Do [Stage 0](STAGE-0-INSTALL.md) first. Your Mint drive isn't touched here either: these commands only
+change the Bazzite system on the external SSD.
+
+## 1. Check that GitHub built it
+
+1. Open the repository's **Actions** tab. The newest **Build image** run needs a green tick. The first one
+   can take an hour. If it has a red cross, open it, copy the last 50 lines of the step that failed, and send them to me.
+2. New packages may start out private. Go to your GitHub profile, then **Packages**, then **steamos-alternative**. If it says
+   Private, choose **Package settings**, then **Change visibility**, then **Public**. It contains no personal files.
+
+## 2. Switch
+
+In Bazzite, open Konsole. This downloads our version next to the current one. Nothing changes until you restart,
+and your files and apps stay.
+
+```bash
+sudo bootc switch ghcr.io/jlmjlmjlm14159/steamos-alternative:latest
+```
+
+```bash
+systemctl reboot
+```
+
+At the login screen, open the session list and pick **Plasma Bigscreen**. It's remembered next time.
+
+## 3. Try it
+
+| Press | What it does |
+|---|---|
+| Controller Home, or the Windows key | Open or close the side menu |
+| Home twice, or Alt+Tab | Next open app, in alphabetical order |
+| Print Screen | Take a screenshot. It waits in the menu, in red, and isn't saved until you say so |
+| Right stick | Move the mouse, with a stick click to click (already part of Bigscreen) |
+
+Install Steam games and Minecraft packs as usual. They appear in the Library by themselves.
+
+Please check these, because I couldn't test them without your laptop:
+
+- [ ] The controller works on the home screen with Steam **closed**
+- [ ] It still works there with Steam **open**
+- [ ] Home opens our menu during a Steam game and during Minecraft, and Steam doesn't react as well
+- [ ] Moving around the menu doesn't move anything in the game
+- [ ] Minecraft shows its pause menu when the side menu opens
+- [ ] A real Print Screen shows the right picture
+- [ ] Battery, Wi-Fi and brightness show in the menu
+- [ ] Discord turns red and shows a card when someone messages you
+- [ ] Sleep and wake work
+
+For anything that fails, send me this. It only reads our program's messages, but look through it before you
+send it, because it can contain app names:
+
+```bash
+journalctl --user -b -u console-menu --no-pager
+```
+
+## If something goes wrong
+
+**The controller acts up on the home screen.** Turn off only the controller helper, then log out and in:
+
+```bash
+kwriteconfig6 --file console-sessionrc --group General --key ControllerHelper --type bool false
+```
+
+Turn it back on:
+
+```bash
+kwriteconfig6 --file console-sessionrc --group General --key ControllerHelper --type bool true
+```
+
+**The side menu misbehaves.** Stop it until the next login. Bigscreen's own menu takes over:
+
+```bash
+systemctl --user stop console-menu
+```
+
+**The screen is unusable.** Log out and pick **Plasma** instead of Plasma Bigscreen at the login screen.
+
+## Undo
+
+Go back to the version you had before:
+
+```bash
+sudo bootc rollback
+```
+
+Or return to normal Bazzite for good:
+
+```bash
+sudo bootc switch ghcr.io/ublue-os/bazzite:stable
+```
+
+Restart after either one. You can also pick the previous version in the boot menu if it won't start.
+
+To delete the game shortcuts we made (only ours; your games stay), run this before you switch back:
+
+```bash
+console-library --remove
+```

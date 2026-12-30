@@ -1,6 +1,16 @@
 # Console session: design and staged plan
 
-Status: approach approved, still adding ideas. No project code has been written.
+Status: built, and tested in the cloud. Next is the first laptop test: [Stage 0](STAGE-0-INSTALL.md), then
+[Stage 1](STAGE-1-SWITCH.md).
+
+| Folder | What it is |
+|---|---|
+| `menu/` | Side menu, notifications, app switching, controller helper |
+| `library/` | Makes Library entries for Steam games and Minecraft packs |
+| `screenshot/` | Screenshot app |
+| `settings/` | Notifications page in Settings |
+| `bigscreen-patch/` | Makes Bigscreen's Home button open our menu, with its own menu as the fallback |
+| `image/` | Our Bazzite version, built by GitHub |
 
 ## Goal
 
@@ -75,6 +85,23 @@ Not tested: Bazzite, Steam, Minecraft, Discord, a physical controller, sleep or 
 - **Use Bigscreen 6.8 or newer.** In 6.7, the menu has no way to take the controller back from a game, so
   it could open but not respond. The 6.8 source adds this.
 
+### Our own parts (30 December 2026)
+
+Tested in real Bigscreen 6.7.5 on a virtual screen:
+
+| Check | Result |
+|---|---|
+| Home opens the menu, and the app behind loses the focus and gets it back | 25 of 25 |
+| Pressing Home twice switches app | 20 of 20 |
+| Close is a normal request; a stubborn app stays open | Passed |
+| Force quit stops the whole app and nothing else | Passed |
+| Red rows, notification cards, sound page, music buttons, Library, Settings page | Passed |
+| Screenshot: copy, save, not covering the game | Passed, with a stand-in picture |
+| Bigscreen's own menu takes over if ours stops | Passed |
+| Alt+Tab goes back to the desktop, even after a crash | Passed |
+
+Not tested: a real controller, Steam, Minecraft, Bazzite, sleep, battery, Wi-Fi and brightness, and the GitHub build.
+
 ## Main risks
 
 1. **Steam may disable home-screen navigation.** Bigscreen ignores the controller whenever another
@@ -90,7 +117,7 @@ Not tested: Bazzite, Steam, Minecraft, Discord, a physical controller, sleep or 
 
 ## Build order
 
-Status: still adding ideas. **Nothing gets built until the plan is declared finished.** Then:
+Steps 1 and 2 are done.
 
 1. Build everything: our Bazzite version, controller helper, library and side menu.
 2. Test what can be tested in the cloud, with Bigscreen on a virtual screen.

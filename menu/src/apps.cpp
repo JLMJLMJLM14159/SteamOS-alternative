@@ -122,7 +122,13 @@ void Apps::rebuild()
     }
     m_openedAt.removeIf([&](const auto &item) { return !found.contains(item.key()); });
     m_icons.removeIf([&](const auto &item) { return !found.contains(item.key()); });
-    m_attention.removeIf([&](const QString &key) { return !found.contains(key) && !m_backgroundApps.contains(key); });
+    // Forget apps that closed, but keep marks for ones whose window is still on its way.
+    const QList<AppEntry> before = m_open.entries();
+    for (const AppEntry &entry : before) {
+        if (!found.contains(entry.key) && !m_backgroundApps.contains(entry.key)) {
+            m_attention.remove(entry.key);
+        }
+    }
     for (AppEntry &entry : found) {
         entry.attention = m_attention.contains(entry.key);
         entry.current = entry.key == m_current;
