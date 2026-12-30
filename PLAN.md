@@ -141,7 +141,7 @@ because problems between Steam and the controller may only show up on the laptop
 
 ## Next: make it Vivid (planned, not built)
 
-The system will be called **Vivid**. Nothing here starts until the test install passes and you say go.
+The system will be called **Vivid**. Nothing here gets built until you explicitly say so.
 
 1. **Only an X on windows.** Turn on Bigscreen's own "Window decorations" setting, with only a close button, and
    stop double-clicking the bar from shrinking the window. Apps still open filling the screen, and full-screen games
@@ -158,6 +158,17 @@ The system will be called **Vivid**. Nothing here starts until the test install 
 4. **Hide the boot menu**, but keep a key that shows it, because it's how you go back if an update won't start.
 5. **Installer without a desktop.** A full-screen Vivid welcome page, then the installer. Keep the boot repair button.
    The drive and partition screens stay exactly as Bazzite made them.
+
+6. **Library becomes Apps.** The side menu's Library page is renamed **Apps** and lists every installed app, not just games.
+   - Tabs along the top: **All** first, then Games, Internet, Sound & Video, Graphics, Office, Learning, Development,
+     Tools, System and Other. They come from the category each app gives itself.
+   - A tab only shows if something is in it. An app that fits two groups shows in both.
+   - Alphabetical in every tab. Games keep their cover pictures; other apps show their icon.
+   - Left and Right move between tabs when you're on them, and Down goes into the apps. LB and RB switch tabs from
+     anywhere. Mouse and touch can press a tab.
+   - Opens on All. Hidden helper programs that aren't meant to be opened stay out.
+   - Selecting an app that's already open switches to it.
+   - Settings, Side Menu: "Look for new games" becomes "Look for new apps and games".
 
 **Stays as Bazzite:** the hidden system ID and file names (updates and the installer rely on them), the
 `universalblue` Secure Boot password (it belongs to their signed kernel), and the download address
