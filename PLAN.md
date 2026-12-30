@@ -225,6 +225,8 @@ in Bigscreen's style. Sketch, which may change: `sketches/side-menu.png`.
 - Time, Wi-Fi, battery and power
 - Current game, time played, resume and close. Close game asks first, with Cancel selected by default
   (`sketches/side-menu-close-game.png`). There is no close-app button shortcut
+- Closing sends a normal close request, like clicking a window's X, so the game can save and exit. The menu
+  never force-quits anything by itself
 - Other open apps
 - Home, Library and Settings
 - Volume and brightness
