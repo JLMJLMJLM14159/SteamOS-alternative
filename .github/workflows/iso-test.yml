@@ -12,7 +12,7 @@ on:
 
 concurrency:
   group: iso-test
-  cancel-in-progress: true
+  cancel-in-progress: false # let a long test finish; the next one waits
 
 permissions:
   contents: read

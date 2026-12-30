@@ -138,8 +138,10 @@ if part == "tour":
     machine.picture("00-starting")
     machine.wait("ready", 600)
     machine.picture("01-welcome")
-    machine.wait("opening", 60)
-    for number in range(2, 8):
+    time.sleep(15)
+    machine.picture("02-welcome")
+    machine.click(461, 471)  # Install
+    for number in range(3, 8):
         time.sleep(15)
         machine.picture(f"{number:02}-installer")
     machine.stop(1)
