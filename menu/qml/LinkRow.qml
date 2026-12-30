@@ -9,8 +9,10 @@ MenuRow {
     property string icon
     property bool chosen: false
     property bool arrow: false
+    property string note // small text on the right
 
     height: Style.px(38)
+    opacity: enabled ? 1 : 0.5
     Rectangle {
         anchors.fill: parent
         radius: Style.px(8)
@@ -38,6 +40,12 @@ MenuRow {
     Label {
         anchors { left: picture.right; leftMargin: Style.px(14); right: mark.left; verticalCenter: parent.verticalCenter }
         text: root.label
+    }
+    Label {
+        anchors { right: parent.right; rightMargin: Style.px(12); verticalCenter: parent.verticalCenter }
+        visible: root.note.length > 0
+        color: Style.soft
+        text: root.note
     }
     Kirigami.Icon {
         id: mark

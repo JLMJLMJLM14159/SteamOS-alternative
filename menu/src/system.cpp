@@ -67,6 +67,15 @@ void System::refresh()
                 m_network = info.isEmpty() ? QString() : info.value(u"State"_s).toUInt() < 50 ? u"offline"_s : type.contains("wireless"_L1) ? u"wifi"_s : u"wired"_s;
                 Q_EMIT changed();
             });
+    auto *hibernate = new QDBusPendingCallWatcher(
+        system.asyncCall(QDBusMessage::createMethodCall(u"org.freedesktop.login1"_s, u"/org/freedesktop/login1"_s, u"org.freedesktop.login1.Manager"_s, u"CanHibernate"_s), 2000), this);
+    connect(hibernate, &QDBusPendingCallWatcher::finished, this, [this, hibernate] {
+        const QDBusPendingReply<QString> reply = *hibernate;
+        hibernate->deleteLater();
+        // "challenge" means it works after asking for a password.
+        m_canHibernate = !reply.isError() && (reply.value() == "yes"_L1 || reply.value() == "challenge"_L1);
+        Q_EMIT changed();
+    });
     refreshBrightness();
     refreshMusic();
 }
@@ -153,6 +162,11 @@ void System::musicAction(const QString &action)
 void System::sleep()
 {
     send(QDBusConnection::systemBus(), u"org.freedesktop.login1"_s, u"/org/freedesktop/login1"_s, u"org.freedesktop.login1.Manager"_s, u"Suspend"_s, {true});
+}
+
+void System::hibernate()
+{
+    send(QDBusConnection::systemBus(), u"org.freedesktop.login1"_s, u"/org/freedesktop/login1"_s, u"org.freedesktop.login1.Manager"_s, u"Hibernate"_s, {true});
 }
 
 static void endSession(const QString &method)
