@@ -28,6 +28,20 @@ done
 rm -f $share/icons/hicolor/*/bazzite-logo-icon.png $share/icons/hicolor/icon-theme.cache
 install -Dm644 "$here/logo.txt" $share/ublue-os/bazzite/logo.txt
 
+# Wallpaper. Bazzite's login page and other defaults all point at convergence.jxl.
+papers=$share/wallpapers
+test -f $papers/convergence.jxl
+install -Dm644 "$here/wallpaper/vivid.jxl" $papers/Vivid/contents/images/3840x2160.jxl
+install -m644 "$here/wallpaper/metadata.json" $papers/Vivid/metadata.json
+install -m644 "$here/wallpaper/vivid.jxl" $papers/convergence.jxl
+layout=$share/plasma/look-and-feel/org.kde.plasma.bigscreen/contents/layouts/org.kde.plasma.bigscreen-layout.js
+grep -q '"SlidePaths", "/usr/share/wallpapers/"' $layout
+sed -i -e 's/org\.kde\.slideshow/org.kde.image/g' -e '/SlideInterval/d' \
+    -e 's#"SlidePaths", "/usr/share/wallpapers/"#"Image", "file:///usr/share/wallpapers/Vivid/"#' $layout
+install -Dm644 "$here/wallpaper/vivid-wallpaper.js" \
+    $share/plasma/shells/org.kde.plasma.bigscreen/contents/updates/vivid-wallpaper.js
+printf '\n[Greeter][Wallpaper][org.kde.image][General]\nImage=file://%s/Vivid/\n' $papers >> /etc/xdg/kscreenlockerrc
+
 # Terminal welcome
 motd=$share/ublue-os/motd
 install -Dm644 "$here/welcome.md" $motd/template.md
