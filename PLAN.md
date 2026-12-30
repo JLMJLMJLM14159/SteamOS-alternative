@@ -170,6 +170,19 @@ The system will be called **Vivid**. Nothing here gets built until you explicitl
    - Selecting an app that's already open switches to it.
    - Settings, Side Menu: "Look for new games" becomes "Look for new apps and games".
 
+7. **Replace the start menu.** It goes with the desktop's taskbar. The side menu (Home button) takes its place, and Apps
+   lists everything. Ideas for what else goes there, **not picked yet**:
+   - Search: start typing in Apps to find an app *(suggested)*
+   - Pinned apps at the top of the side menu *(suggested)*
+   - Recently used apps, to reopen the last few *(suggested)*
+   - Quick switches: Wi-Fi, Bluetooth, night light, do not disturb
+   - Recent downloads and screenshots
+   - Battery, storage space and "update ready"
+
+**To look into:** the bar crashes when Btrfs Assistant opens (reported from the user's own machine). Not reproduced:
+three opens each under Bigscreen with our menu and under KDE's normal taskbar, on Ubuntu's Plasma 6.7.5, started
+directly as root rather than through its password prompt. Needs the crash report from the affected system.
+
 **Stays as Bazzite:** the hidden system ID and file names (updates and the installer rely on them), the
 `universalblue` Secure Boot password (it belongs to their signed kernel), and the download address
 `steamos-alternative` (changing it would cut installed systems off from updates). The About page credits Bazzite.
