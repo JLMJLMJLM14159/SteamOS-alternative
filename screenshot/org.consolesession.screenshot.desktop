@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+Exec=/usr/bin/console-screenshot
+Icon=camera-photo
+NoDisplay=true

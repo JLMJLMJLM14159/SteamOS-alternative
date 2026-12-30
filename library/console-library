@@ -1,0 +1,319 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Add games from Steam, Modrinth and Prism Launcher to the home screen.
+
+Bigscreen's Games row shows every app shortcut marked "Game". This writes one
+shortcut per installed game and never touches a file it did not create.
+
+  console-library             add new games and remove ones that are gone
+  console-library --dry-run   show what would change
+  console-library --remove    remove every shortcut this made
+"""
+import argparse
+import configparser
+import os
+import re
+import shutil
+import sqlite3
+import struct
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+PREFIX = "console-library-"
+MARK = "X-Console-Library=true"
+STEAM_FLATPAK = "com.valvesoftware.Steam"
+# Things Steam installs that are not games.
+STEAM_TOOLS = re.compile(
+    r"^(Proton\b|Steam Linux Runtime|Steamworks Common Redistributables|SteamVR$)", re.I)
+
+
+@dataclass(frozen=True)
+class Game:
+    key: str
+    name: str
+    command: tuple
+    icon: str = "applications-games"
+
+
+def warn(text):
+    print(f"console-library: {text}", file=sys.stderr)
+
+
+# ---------- Steam ----------
+
+VDF_TOKEN = re.compile(r'"((?:\\.|[^"\\])*)"|([{}])|//[^\n]*')
+
+
+def parse_vdf(text):
+    """Read Valve's text format into nested dicts with lower-case keys."""
+    root = {}
+    stack, key = [root], None
+    for match in VDF_TOKEN.finditer(text):
+        word, brace = match.groups()
+        if brace == "{":
+            if key is None:
+                raise ValueError("unexpected {")
+            child = {}
+            stack[-1][key.lower()] = child
+            stack.append(child)
+            key = None
+        elif brace == "}":
+            if len(stack) == 1:
+                raise ValueError("unexpected }")
+            stack.pop()
+        elif word is not None:
+            word = re.sub(r"\\(.)", r"\1", word)
+            if key is None:
+                key = word
+            else:
+                stack[-1][key.lower()] = word
+                key = None
+    if len(stack) != 1:
+        raise ValueError("file ends early")
+    return root
+
+
+def parse_shortcuts(data):
+    """Read shortcuts.vdf, where Steam keeps the non-Steam games you add."""
+    pos = 0
+
+    def text():
+        nonlocal pos
+        end = data.index(b"\0", pos)
+        value = data[pos:end].decode("utf-8", "replace")
+        pos = end + 1
+        return value
+
+    def table():
+        nonlocal pos
+        out = {}
+        while True:
+            kind = data[pos]
+            pos += 1
+            if kind == 8:
+                return out
+            name = text().lower()
+            if kind == 0:
+                out[name] = table()
+            elif kind == 1:
+                out[name] = text()
+            elif kind == 2:
+                out[name] = struct.unpack_from("<I", data, pos)[0]
+                pos += 4
+            elif kind == 7:
+                out[name] = struct.unpack_from("<Q", data, pos)[0]
+                pos += 8
+            else:
+                raise ValueError(f"unknown field type {kind}")
+
+    return table().get("shortcuts", {})
+
+
+def steam_icon(root, appid):
+    cache = root / "appcache/librarycache"
+    names = ("library_600x900.jpg", "library_capsule.jpg", "header.jpg", "logo.png")
+    for candidate in [cache / f"{appid}_{n}" for n in names] + [cache / appid / n for n in names]:
+        if candidate.is_file():
+            return str(candidate)
+    for name in names:  # newer clients add one more folder level
+        for candidate in sorted((cache / appid).glob(f"*/{name}")):
+            return str(candidate)
+    return f"steam_icon_{appid}"
+
+
+def steam_games(home, has_command):
+    flatpak_root = home / f".var/app/{STEAM_FLATPAK}/.local/share/Steam"
+    places = [(home / ".local/share/Steam", ("steam",)),
+              (home / ".steam/steam", ("steam",)),
+              (flatpak_root, ("flatpak", "run", STEAM_FLATPAK))]
+    seen_roots = set()
+    for root, launcher in places:
+        if not (root / "steamapps").is_dir() or root.resolve() in seen_roots:
+            continue
+        if launcher == ("steam",) and not has_command("steam"):
+            continue
+        seen_roots.add(root.resolve())
+        folders = {(root / "steamapps").resolve()}
+        try:
+            listing = parse_vdf((root / "steamapps/libraryfolders.vdf").read_text("utf-8", "replace"))
+            for entry in listing.get("libraryfolders", {}).values():
+                path = entry.get("path") if isinstance(entry, dict) else entry
+                if path and (Path(path) / "steamapps").is_dir():
+                    folders.add((Path(path) / "steamapps").resolve())
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError) as error:
+            warn(f"could not read Steam's library folders: {error}")
+        for folder in sorted(folders):
+            for manifest in sorted(folder.glob("appmanifest_*.acf")):
+                try:
+                    app = parse_vdf(manifest.read_text("utf-8", "replace"))["appstate"]
+                    appid, name = app["appid"], app["name"]
+                    installed = int(app.get("stateflags", "4")) & 4
+                except (OSError, ValueError, KeyError) as error:
+                    warn(f"skipped {manifest.name}: {error!r}")
+                    continue
+                if not installed or not appid.isdigit() or STEAM_TOOLS.match(name):
+                    continue
+                yield Game(f"steam-{appid}", name, (*launcher, f"steam://rungameid/{appid}"),
+                           steam_icon(root, appid))
+        for file in sorted(root.glob("userdata/*/config/shortcuts.vdf")):
+            try:
+                entries = parse_shortcuts(file.read_bytes())
+            except (OSError, ValueError, IndexError, struct.error) as error:
+                warn(f"skipped {file}: {error!r}")
+                continue
+            for entry in entries.values():
+                appid, name = entry.get("appid"), entry.get("appname")
+                if not appid or not name or entry.get("ishidden"):
+                    continue
+                game_id = (appid << 32) | 0x02000000
+                icon = entry.get("icon", "").strip('"')
+                yield Game(f"steam-{game_id}", name, (*launcher, f"steam://rungameid/{game_id}"),
+                           icon if icon and Path(icon).is_file() else "applications-games")
+
+
+# ---------- Minecraft launchers ----------
+
+def modrinth_games(home, has_command):
+    flatpak = "com.modrinth.ModrinthApp"
+    places = [(home / ".local/share/ModrinthApp", ("xdg-open",)),
+              (home / f".var/app/{flatpak}/data/ModrinthApp", ("flatpak", "run", flatpak))]
+    for folder, launcher in places:
+        database = folder / "app.db"
+        if not database.is_file():
+            continue
+        try:
+            # Read-only, so the launcher can stay open.
+            db = sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True, timeout=2)
+            try:
+                tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                if "instances" not in tables:
+                    warn("this Modrinth App is too old to start packs directly; please update it")
+                    continue
+                hidden = "WHERE id NOT IN (SELECT instance_id FROM hidden_instances)" \
+                    if "hidden_instances" in tables else ""
+                rows = db.execute(f"SELECT id, name, icon_path, install_stage FROM instances {hidden}").fetchall()
+            finally:
+                db.close()
+        except sqlite3.Error as error:
+            warn(f"could not read Modrinth's packs: {error}")
+            continue
+        for ident, name, icon, stage in rows:
+            if stage != "installed" or not re.fullmatch(r"[\w.-]+", ident):
+                continue
+            yield Game(f"modrinth-{ident}", name, (*launcher, f"modrinth://launch/instance/{ident}"),
+                       icon if icon and Path(icon).is_file() else "applications-games")
+
+
+def prism_games(home, has_command):
+    flatpak = "org.prismlauncher.PrismLauncher"
+    places = [(home / ".local/share/PrismLauncher", ("prismlauncher",)),
+              (home / f".var/app/{flatpak}/data/PrismLauncher", ("flatpak", "run", flatpak))]
+    for folder, launcher in places:
+        if launcher == ("prismlauncher",) and not has_command("prismlauncher"):
+            continue
+        for file in sorted(folder.glob("instances/*/instance.cfg")):
+            config = configparser.RawConfigParser(strict=False)
+            try:
+                text = file.read_text("utf-8", "replace")
+                config.read_string(text if text.lstrip().startswith("[") else "[General]\n" + text)
+            except (OSError, configparser.Error) as error:
+                warn(f"skipped {file.parent.name}: {error!r}")
+                continue
+            section = "General" if config.has_section("General") else (config.sections() or ["General"])[0]
+            name = config.get(section, "name", fallback=file.parent.name)
+            icon_key = config.get(section, "iconKey", fallback="default")
+            icon = next((str(p) for p in sorted(folder.glob("icons/*")) if p.stem == icon_key), "applications-games")
+            yield Game(f"prism-{file.parent.name}", name, (*launcher, "--launch", file.parent.name), icon)
+
+
+# ---------- Shortcuts ----------
+
+def one_line(text):
+    return " ".join("".join(c if c.isprintable() else " " for c in text).split())
+
+
+def exec_quote(arg):
+    """Quote one argument the way the desktop entry format requires."""
+    arg = arg.replace("%", "%%")
+    if re.fullmatch(r"[\w@%+=:,./-]+", arg):
+        return arg
+    arg = re.sub(r'(["`$\\])', r"\\\1", arg)
+    return '"' + arg.replace("\\", "\\\\") + '"'
+
+
+def entry_text(game):
+    command = " ".join(exec_quote(part) for part in game.command)
+    name = one_line(game.name).replace("\\", "\\\\")
+    icon = one_line(game.icon).replace("\\", "\\\\")
+    return (f"[Desktop Entry]\nType=Application\nName={name}\nExec={command}\nIcon={icon}\n"
+            f"Categories=Game;\nTerminal=false\n{MARK}\n")
+
+
+def file_name(game):
+    return PREFIX + re.sub(r"[^A-Za-z0-9-]", lambda m: f"_{ord(m[0]):x}_", game.key) + ".desktop"
+
+
+def is_ours(path):
+    try:
+        return not path.is_symlink() and MARK in path.read_text("utf-8", "replace").splitlines()
+    except OSError:
+        return False
+
+
+def find_games(home, has_command):
+    found = {}
+    for source in (steam_games, modrinth_games, prism_games):
+        for game in source(home, has_command):
+            if one_line(game.name):
+                found.setdefault(game.key, game)
+    return sorted(found.values(), key=lambda g: (g.name.casefold(), g.key))
+
+
+def sync(folder, games, dry_run=False):
+    """Make the folder match the list. Returns the (action, name) pairs."""
+    wanted = {file_name(g): (one_line(g.name), entry_text(g)) for g in games}
+    changes = []
+    if folder.is_dir():
+        for path in sorted(folder.glob(PREFIX + "*.desktop")):
+            if path.name not in wanted and is_ours(path):
+                changes.append(("remove", path.name))
+                if not dry_run:
+                    path.unlink()
+    for name, (title, text) in wanted.items():
+        path = folder / name
+        exists = path.exists() or path.is_symlink()
+        if exists and not is_ours(path):
+            warn(f"left {name} alone because it was not made by this tool")
+            continue
+        if exists and path.read_text("utf-8", "replace") == text:
+            continue
+        changes.append(("update" if exists else "add", title))
+        if not dry_run:
+            folder.mkdir(parents=True, exist_ok=True)
+            temporary = path.with_name(f".{name}.{os.getpid()}")
+            temporary.write_text(text, "utf-8")
+            temporary.replace(path)
+    return changes
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Add your games to the home screen.")
+    parser.add_argument("--dry-run", action="store_true", help="show what would change, without changing it")
+    parser.add_argument("--remove", action="store_true", help="remove every shortcut this tool made")
+    options = parser.parse_args(argv)
+    home = Path.home()
+    data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share")
+    games = [] if options.remove else find_games(home, shutil.which)
+    changes = sync(data / "applications", games, options.dry_run)
+    for action, name in changes:
+        print(f"{'would ' if options.dry_run else ''}{action}: {name}")
+    if not changes:
+        print("Nothing to change.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

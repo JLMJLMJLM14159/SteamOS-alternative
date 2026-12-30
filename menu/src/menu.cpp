@@ -1,0 +1,284 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include "menu.h"
+
+#include "apps.h"
+#include "notifications.h"
+#include "screenshot.h"
+#include "sound.h"
+#include "system.h"
+
+#include <KConfigGroup>
+#include <KGlobalAccel>
+#include <KGlobalShortcutInfo>
+#include <KIO/CommandLauncherJob>
+#include <KSharedConfig>
+#include <KSycoca>
+#include <QAction>
+#include <QCoreApplication>
+#include <QDBusConnection>
+#include <QKeyEvent>
+#include <QStandardPaths>
+#include <QWindow>
+
+using namespace Qt::StringLiterals;
+
+static constexpr int DoublePressTime = 400;
+static const QString s_component = u"console-menu"_s;
+
+static KConfigGroup savedShortcuts()
+{
+    return KSharedConfig::openConfig(u"console-sessionrc"_s)->group(u"Borrowed Shortcuts"_s);
+}
+
+Menu::Menu(Apps *apps, Notifications *notifications, Sound *sound, System *system, QObject *parent)
+    : QObject(parent)
+    , m_apps(apps)
+    , m_notifications(notifications)
+    , m_sound(sound)
+    , m_system(system)
+{
+    connect(&m_gamepad, &Gamepad::action, this, &Menu::handlePad);
+    if (KSharedConfig::openConfig(u"console-sessionrc"_s)->group(u"General"_s).readEntry("ControllerHelper", true)) {
+        connect(apps, &Apps::homeScreenShownChanged, &m_gamepad, &Gamepad::setHomeScreenShown);
+    }
+    connect(notifications, &Notifications::opened, this, [this] { close(false); });
+    m_backgroundTimer.setInterval(3000);
+    connect(&m_backgroundTimer, &QTimer::timeout, apps, &Apps::refreshBackground);
+    connect(&m_librarySync, &QProcess::finished, this, &Menu::loadGames);
+    connect(KSycoca::self(), &KSycoca::databaseChanged, this, &Menu::loadGames);
+}
+
+Menu::~Menu()
+{
+    restoreShortcuts();
+}
+
+bool Menu::start()
+{
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    bus.registerObject(u"/Menu"_s, this, QDBusConnection::ExportScriptableContents);
+    if (!bus.registerService(u"org.consolesession.Menu"_s)) {
+        return false;
+    }
+    addShortcut(u"next-app"_s, u"Next open app"_s, Qt::ALT | Qt::Key_Tab, &Menu::NextApp);
+    addShortcut(u"previous-app"_s, u"Previous open app"_s, Qt::ALT | Qt::SHIFT | Qt::Key_Tab, &Menu::PreviousApp);
+    addShortcut(u"screenshot"_s, u"Take a screenshot"_s, Qt::Key_Print, &Menu::Screenshot);
+    m_apps->refreshBackground();
+    // The library tool only writes shortcuts it made itself.
+    const QString tool = QStandardPaths::findExecutable(u"console-library"_s);
+    if (!tool.isEmpty()) {
+        m_librarySync.setProgram(tool);
+        m_librarySync.setStandardOutputFile(QProcess::nullDevice());
+        m_librarySync.start();
+    }
+    loadGames();
+    return true;
+}
+
+// Alt+Tab and Print belong to the desktop. Borrow them while we run, and note who had them.
+void Menu::addShortcut(const QString &name, const QString &text, const QKeySequence &keys, void (Menu::*slot)())
+{
+    auto *action = new QAction(text, this);
+    action->setObjectName(name);
+    action->setProperty("componentName", s_component);
+    action->setProperty("componentDisplayName", u"Side menu"_s);
+    connect(action, &QAction::triggered, this, slot);
+    const QList<KGlobalShortcutInfo> owners = KGlobalAccel::globalShortcutsByKey(keys);
+    for (const KGlobalShortcutInfo &owner : owners) {
+        if (owner.componentUniqueName() != s_component) {
+            QStringList all;
+            for (const QKeySequence &key : owner.keys()) {
+                all << key.toString(QKeySequence::PortableText);
+            }
+            savedShortcuts().writeEntry(owner.componentUniqueName() + u'/' + owner.uniqueName(),
+                                        QStringList{owner.componentUniqueName(), owner.uniqueName(), owner.componentFriendlyName(), owner.friendlyName()} + all);
+        }
+    }
+    savedShortcuts().sync();
+    KGlobalAccel::stealShortcutSystemwide(keys);
+    KGlobalAccel::self()->setShortcut(action, {keys}, KGlobalAccel::NoAutoloading);
+}
+
+void Menu::restoreShortcuts()
+{
+    KConfigGroup saved = savedShortcuts();
+    if (saved.keyList().isEmpty()) {
+        return;
+    }
+    KGlobalAccel::cleanComponent(s_component);
+    const QStringList entries = saved.keyList();
+    for (const QString &entry : entries) {
+        const QStringList parts = saved.readEntry(entry, QStringList());
+        if (parts.size() < 5) {
+            continue;
+        }
+        QAction owner(parts[3]);
+        owner.setObjectName(parts[1]);
+        owner.setProperty("componentName", parts[0]);
+        owner.setProperty("componentDisplayName", parts[2]);
+        QList<QKeySequence> keys;
+        for (const QString &key : parts.mid(4)) {
+            keys << QKeySequence(key, QKeySequence::PortableText);
+        }
+        KGlobalAccel::self()->setShortcut(&owner, keys, KGlobalAccel::NoAutoloading);
+    }
+    saved.deleteGroup();
+    saved.sync();
+}
+
+void Menu::setPage(const QString &page)
+{
+    if (m_page != page) {
+        m_page = page;
+        if (page == "library"_L1 && m_librarySync.state() == QProcess::NotRunning && !m_librarySync.program().isEmpty()) {
+            m_librarySync.start();
+        }
+        Q_EMIT pageChanged();
+    }
+}
+
+void Menu::show(const QString &page)
+{
+    if (!m_visible) {
+        m_apps->holdCurrent(true);
+        m_apps->refreshBackground();
+        m_backgroundTimer.start();
+        m_sound->refresh();
+        m_system->setActive(true);
+        m_gamepad.takeOver();
+        m_visible = true;
+        setPage(page);
+        Q_EMIT visibleChanged();
+    } else {
+        setPage(page);
+    }
+}
+
+void Menu::close(bool backToApp)
+{
+    if (!m_visible) {
+        return;
+    }
+    m_visible = false;
+    m_backgroundTimer.stop();
+    m_system->setActive(false);
+    m_gamepad.giveBack();
+    const QString app = m_apps->currentKey();
+    Q_EMIT visibleChanged();
+    if (backToApp && !app.isEmpty()) {
+        m_apps->activate(app);
+    }
+    // Give the window manager a moment to hand the focus over before watching it again.
+    QTimer::singleShot(250, this, [this] {
+        if (!m_visible) {
+            m_apps->holdCurrent(false);
+        }
+    });
+}
+
+void Menu::Home()
+{
+    const bool again = m_lastHome.isValid() && m_lastHome.elapsed() < DoublePressTime;
+    m_lastHome.start();
+    if (!m_visible) {
+        show(u"menu"_s);
+    } else if (again) {
+        NextApp();
+        m_lastHome.invalidate();
+    } else {
+        close();
+    }
+}
+
+void Menu::Open(const QString &page)
+{
+    static const QStringList pages{u"menu"_s, u"sound"_s, u"library"_s, u"power"_s};
+    show(pages.contains(page) ? page : u"menu"_s);
+}
+
+void Menu::NextApp()
+{
+    close(false);
+    m_apps->switchBy(1);
+}
+
+void Menu::PreviousApp()
+{
+    close(false);
+    m_apps->switchBy(-1);
+}
+
+void Menu::openApp(const QString &key)
+{
+    close(false);
+    m_apps->activate(key);
+}
+
+void Menu::goHome()
+{
+    close(false);
+    m_apps->showHome();
+}
+
+void Menu::openSettings(const QString &module)
+{
+    close(false);
+    auto *job = new KIO::CommandLauncherJob(u"plasma-bigscreen-settings"_s, module.isEmpty() ? QStringList() : QStringList{u"-m"_s, module});
+    job->setDesktopName(u"org.kde.plasma.bigscreen.settings"_s);
+    job->start();
+}
+
+void Menu::Screenshot()
+{
+    takeScreenshot(this, [this] {
+        m_apps->markAttention(u"org.consolesession.screenshot"_s);
+    });
+}
+
+void Menu::loadGames()
+{
+    const KService::List services = KService::allServices();
+    QList<AppEntry> games;
+    for (const KService::Ptr &service : services) {
+        if (service->isApplication() && !service->noDisplay() && service->categories().contains("Game"_L1)) {
+            games << AppEntry{service->storageId(), service->name(), service->icon()};
+        }
+    }
+    m_games.update(games);
+}
+
+void Menu::playGame(const QString &key)
+{
+    close(false);
+    Apps::launch(KService::serviceByStorageId(key));
+}
+
+void Menu::handlePad(GamepadMapper::Action action)
+{
+    if (action == GamepadMapper::Home) {
+        Home();
+        return;
+    }
+    static const QHash<int, int> keys{{GamepadMapper::Up, Qt::Key_Up}, {GamepadMapper::Down, Qt::Key_Down}, {GamepadMapper::Left, Qt::Key_Left},
+                                      {GamepadMapper::Right, Qt::Key_Right}, {GamepadMapper::Accept, Qt::Key_Return}, {GamepadMapper::Back, Qt::Key_Escape}};
+    if (m_window && m_visible) {
+        const int key = keys.value(action);
+        QCoreApplication::postEvent(m_window, new QKeyEvent(QEvent::KeyPress, key, Qt::NoModifier));
+        QCoreApplication::postEvent(m_window, new QKeyEvent(QEvent::KeyRelease, key, Qt::NoModifier));
+    }
+}
+
+QString Menu::RecentNotifications() const
+{
+    return m_notifications->recentJson();
+}
+
+QString Menu::NotificationSettings() const
+{
+    return m_notifications->settingsJson();
+}
+
+bool Menu::SetNotificationSetting(const QString &name, bool on)
+{
+    return m_notifications->setSetting(name, on);
+}

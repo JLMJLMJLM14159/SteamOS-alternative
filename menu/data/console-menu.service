@@ -1,0 +1,17 @@
+[Unit]
+Description=Side menu for Plasma Bigscreen
+PartOf=graphical-session.target
+After=plasma-plasmashell.service plasma-kwin_wayland.service
+# Only in Bigscreen. The normal desktop keeps its own taskbar and shortcuts.
+ConditionEnvironment=PLASMA_PLATFORM=mediacenter
+
+[Service]
+ExecStart=/usr/bin/console-menu
+ExecStopPost=-/usr/bin/console-menu --restore-shortcuts
+Environment=QT_QPA_PLATFORM=wayland
+Restart=on-failure
+RestartSec=2
+Slice=session.slice
+
+[Install]
+WantedBy=plasma-workspace.target
