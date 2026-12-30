@@ -139,6 +139,28 @@ This replaces the test-first order. The stages below now describe the parts and 
 "only if needed" and "after Stage 1 passes" no longer delay building. Each part can be turned off separately,
 because problems between Steam and the controller may only show up on the laptop.
 
+## Next: make it Vivid (planned, not built)
+
+The system will be called **Vivid**. Nothing here starts until the test install passes and you say go.
+
+1. **Only an X on windows.** Turn on Bigscreen's own "Window decorations" setting, with only a close button, and
+   stop double-clicking the bar from shrinking the window. Apps still open filling the screen, and full-screen games
+   show no bar. The X closes the app normally, straight away; "are you sure?" stays in the side menu.
+   *Check each one:* Steam, Discord and Chrome draw their own buttons, and may ignore this.
+2. **Name and logos.** Boot menu, system name, network name, Settings, terminal welcome, our Updates page and the app
+   store's front page. Remove the Portal, Documentation and Discourse apps, and the announcements.
+   The start-up logo is the riskiest one, because it means rebuilding the files the computer starts from. Do it
+   last and by itself.
+3. **No normal desktop.** Remove Plasma from the login page. Parts of it stay installed because Bigscreen uses them.
+   Going back to the previous version replaces it as the repair tool.
+4. **Hide the boot menu**, but keep a key that shows it, because it's how you go back if an update won't start.
+5. **Installer without a desktop.** A full-screen Vivid welcome page, then the installer. Keep the boot repair button.
+   The drive and partition screens stay exactly as Bazzite made them.
+
+**Stays as Bazzite:** the hidden system ID and file names (updates and the installer rely on them), the
+`universalblue` Secure Boot password (it belongs to their signed kernel), and the download address
+`steamos-alternative` (changing it would cut installed systems off from updates). The About page credits Bazzite.
+
 ## Decide after the first laptop test
 
 - Using the controller as a mouse in normal apps. First find out what Steam does with the controller, then
