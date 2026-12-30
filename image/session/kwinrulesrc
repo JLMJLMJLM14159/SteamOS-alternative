@@ -1,0 +1,13 @@
+[General]
+count=1
+rules=vivid-full-size
+
+[vivid-full-size]
+Description=Apps stay full size
+# Every normal app window (type 1), so not pop-ups. 2 means the app can't change it, even with its own button.
+maximizehoriz=true
+maximizehorizrule=2
+maximizevert=true
+maximizevertrule=2
+types=1
+wmclassmatch=0

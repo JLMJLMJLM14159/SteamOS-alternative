@@ -16,6 +16,4 @@ kwin Windows TitlebarDoubleClickCommand Nothing
 for state in Active Inactive; do for button in 2 3; do kwin MouseBindings "Command${state}Titlebar$button" Nothing; done; done
 
 # Apps stay full size, even when their own title bar has a button to shrink them
-for file in metadata.json contents/code/main.js; do
-    install -Dm644 "$here/full-size/$file" "/usr/share/kwin-wayland/scripts/vivid-full-size/$file"
-done
+install -Dm644 "$here/kwinrulesrc" /etc/xdg/kwinrulesrc
