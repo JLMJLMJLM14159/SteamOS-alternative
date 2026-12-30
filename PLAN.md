@@ -179,6 +179,14 @@ The system will be called **Vivid**. Nothing here gets built until you explicitl
    - Recent downloads and screenshots
    - Battery, storage space and "update ready"
 
+8. **No on-screen keyboard when a real one is connected.** Look for a keyboard at start-up and whenever something is
+   plugged in, unplugged or connected by Bluetooth. If there is one, the on-screen keyboard doesn't pop up by itself.
+   If the last one goes, it comes back. Bigscreen currently leaves it switched on all the time.
+   - Only count real keyboards. Power buttons, controllers, mice and some USB receivers also report themselves as one.
+   - A laptop's built-in keyboard counts, so add a way to open the on-screen one by hand for controller use.
+   - Settings: Automatic (default), Always, Never.
+   - *Check:* the login and lock screens follow the same rule, so you can always type your password.
+
 **To look into:** the bar crashes when Btrfs Assistant opens (reported from the user's own machine). Not reproduced:
 three opens each under Bigscreen with our menu and under KDE's normal taskbar, on Ubuntu's Plasma 6.7.5, started
 directly as root rather than through its password prompt. Needs the crash report from the affected system.
