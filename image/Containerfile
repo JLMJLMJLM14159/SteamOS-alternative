@@ -30,8 +30,8 @@ RUN set -eu; \
     python3 -I /tmp/apply.py /usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui; \
     rm /tmp/apply.py; \
     QT_QPA_PLATFORM=offscreen console-menu --help >/dev/null; \
-    ! ldd /usr/bin/console-menu /usr/bin/console-screenshot \
-        "$(find /usr/lib64 -name kcm_console_notifications.so)" | grep 'not found'; \
+    page=$(find /usr/lib64 -name kcm_console_notifications.so); test -n "$page"; \
+    if ldd /usr/bin/console-menu /usr/bin/console-screenshot "$page" | grep 'not found'; then exit 1; fi; \
     ls /usr/share/wayland-sessions/ | grep -i bigscreen; \
     test -e /usr/lib/systemd/user/console-menu.service; \
     bootc container lint
