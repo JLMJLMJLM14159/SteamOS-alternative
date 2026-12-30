@@ -15,6 +15,8 @@ Nothing closes.
 - Sleep and resume, and work offline
 
 **Won't do**
+- Install optional apps automatically. Discord, Chrome, Minecraft launchers and similar are installed only
+  when you choose them
 - Use a separate desktop look. Bigscreen is the only interface, and normal apps such as Chrome open
   inside it. The KDE desktop stays installed only as a repair tool
 - Draw Discord on top of the game (you chose instant switching)
@@ -169,6 +171,17 @@ windows can be reached and closed, and typing works with a keyboard and the on-s
 
 **Then we decide:** all pass, skip Stage 2. Some fail, do Stage 2. If Bigscreen itself is unstable,
 move the later stages to plain KDE.
+
+### After Stage 1 passes: our own Bazzite version
+
+Build a version of Bazzite with Bigscreen already included, using Universal Blue's template. GitHub builds
+it and keeps it in its package storage. Our library, quick menu and settings are added as they are finished.
+It adds no optional apps; Steam is there because Bazzite includes it.
+
+**Passes when:** a normal Bazzite install can switch to it with one command, Bigscreen starts, and
+switching back to normal Bazzite works.
+
+**Undo:** choose the previous version from the boot menu, or switch back to normal Bazzite.
 
 ### Stage 2: Controller helper (only if needed)
 
