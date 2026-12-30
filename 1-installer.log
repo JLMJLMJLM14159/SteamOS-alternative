@@ -1,0 +1,301 @@
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0002 "UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:03.0-2" from PciRoot(0x0)/Pci(0x3,0x0)/USB(0x1,0x0)
+BdsDxe: starting Boot0002 "UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:03.0-2" from PciRoot(0x0)/Pci(0x3,0x0)/USB(0x1,0x0)
+[0m[30m[40m[2J[001;001H[0m[37m[40m[002;072HGRUB version 2.12
+
+[004;002H┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐[005;002H│[005;159H│[006;002H│[006;159H│[007;002H│[007;159H│[008;002H│[008;159H│[009;002H│[009;159H│[010;002H│[010;159H│[011;002H│[011;159H│[012;002H│[012;159H│[013;002H│[013;159H│[014;002H│[014;159H│[015;002H│[015;159H│[016;002H│[016;159H│[017;002H│[017;159H│[018;002H│[018;159H│[019;002H│[019;159H│[020;002H│[020;159H│[021;002H│[021;159H│[022;002H│[022;159H│[023;002H│[023;159H│[024;002H│[024;159H│[025;002H│[025;159H│[026;002H│[026;159H│[027;002H│[027;159H│[028;002H│[028;159H│[029;002H│[029;159H│[030;002H│[030;159H│[031;002H│[031;159H│[032;002H│[032;159H│[033;002H│[033;159H│[034;002H│[034;159H│[035;002H│[035;159H│[036;002H└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘[037;002H[038;002H     Use the ▲ and ▼ keys to select which entry is highlighted.                                                                                          
+      Press enter to boot the selected OS, `e' to edit the commands before booting or `c' for a command-line.                                             [005;160H [0m[30m[47m[005;003H*Install Vivid                                                                                                                                              [0m[37m[40m[005;158H[006;003H Install Vivid (Basic Graphics Mode)                                                                                                                        [006;158H[007;003H Memory Test (memtest86+) (Turn off Secure Boot in BIOS/UEFI Firmware Settings)                                                                             [007;158H[008;003H                                                                                                                                                            [008;158H[009;003H                                                                                                                                                            [009;158H[010;003H                                                                                                                                                            [010;158H[011;003H                                                                                                                                                            [011;158H[012;003H                                                                                                                                                            [012;158H[013;003H                                                                                                                                                            [013;158H[014;003H                                                                                                                                                            [014;158H[015;003H                                                                                                                                                            [015;158H[016;003H                                                                                                                                                            [016;158H[017;003H                                                                                                                                                            [017;158H[018;003H                                                                                                                                                            [018;158H[019;003H                                                                                                                                                            [019;158H[020;003H                                                                                                                                                            [020;158H[021;003H                                                                                                                                                            [021;158H[022;003H                                                                                                                                                            [022;158H[023;003H                                                                                                                                                            [023;158H[024;003H                                                                                                                                                            [024;158H[025;003H                                                                                                                                                            [025;158H[026;003H                                                                                                                                                            [026;158H[027;003H                                                                                                                                                            [027;158H[028;003H                                                                                                                                                            [028;158H[029;003H                                                                                                                                                            [029;158H[030;003H                                                                                                                                                            [030;158H[031;003H                                                                                                                                                            [031;158H[032;003H                                                                                                                                                            [032;158H[033;003H                                                                                                                                                            [033;158H[034;003H                                                                                                                                                            [034;158H[035;003H                                                                                                                                                            [035;158H[035;160H [005;158H[040;001H   The highlighted entry will be executed automatically in 3s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 2s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 1s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 0s.                                                                                                 [005;158H[0m[30m[40m[2J[001;001H[0m[37m[40m[0m[30m[40m[2J[001;001H[0m[37m[40m  Booting `Install Vivid'
+
++ systemctl is-active -q graphical.target
++ sleep 2
++ systemctl is-active -q graphical.target
++ sleep 2
++ systemctl is-active -q graphical.target
++ sleep 60
++ echo 'TEST: ready'
+TEST: ready
++ sleep 20
++ lsblk -o NAME,SIZE,SERIAL,FSTYPE
+NAME    SIZE SERIAL           FSTYPE
+loop0   5.3G                  squashfs
+sda     5.7G 1-0000:00:03.0-2 iso9660
+├─sda1  5.6G                  iso9660
+├─sda2  100M                  vfat
+└─sda3  300K                  
+sr0    1024M QM00005          
+zram0   4.8G                  swap
+vda      32M kit              vfat
+vdb      80G target           
+vdc       3G other            
+├─vdc1  200M                  
+└─vdc2  2.8G                  ext4
+++ lsblk -dnro NAME,SERIAL
+++ awk '$2=="target"{print $1}'
++ target=vdb
++ '[' -n vdb ']'
++ grep -v post-scripts/secureboot- /usr/share/anaconda/interactive-defaults.ks
++ cat
++ cat /tmp/test.ks
+# Kickstart defaults file for an interactive install.
+# This is not loaded if a kickstart file is provided on the command line.
+#
+# WARNING:
+#
+#   This file is deprecated and will be removed in in the future.
+#   Use the Anaconda configuration files instead.
+#
+
+# Create log directory
+%pre
+mkdir -p /tmp/anacoda_custom_logs
+%end
+
+# Check if there is a BitLocker partition and warn the user
+%ksappend /usr/share/anaconda/pre-scripts/detect-bitlocker.ks
+
+# Remove the efi dir, must match efi_dir from the profile config
+%pre-install --erroronfail
+rm -rf /mnt/sysroot/boot/efi/EFI/fedora
+%end
+
+# Relabel the boot partition for the
+%pre-install --erroronfail --log=/tmp/anacoda_custom_logs/repartitioning.log
+set -x
+xboot_dev=$(findmnt -o SOURCE --nofsroot --noheadings -f --target /mnt/sysroot/boot)
+if [[ -z $xboot_dev ]]; then
+  echo "ERROR: xboot_dev not found"
+  exit 1
+fi
+e2label "$xboot_dev" "bazzite_xboot"
+%end
+
+# Open a dialog with the installation logs
+%onerror
+run0 --user=liveuser yad     --timeout=0     --text-info     --no-buttons     --width=600     --height=400     --text="An error occurred during installation. Please report this issue to the developers."     < /tmp/anaconda.log
+%end
+
+bootc --source-imgref=containers-storage:ghcr.io/jlmjlmjlm14159/steamos-alternative:latest --target-imgref=ghcr.io/jlmjlmjlm14159/steamos-alternative:latest
+
+# https://discussion.fedoraproject.org/t/root-mount-options-are-ignored-in-fedora-atomic-desktops-42-and-later/148562
+# using bootc kargs.d might be a pain later because they are added to every
+# existing installation as well which for whatever reason might not be BTRFS and blow up
+# this can probably be removed with F46
+# https://bugzilla.redhat.com/show_bug.cgi?id=2332319
+bootloader --append "rootflags=compress=zstd:1"
+
+# TODO: remove this once https://github.com/rhinstaller/anaconda/releases/tag/anaconda-40.22.3.59 makes it to fedora silverblue/kinoite
+%include /usr/share/anaconda/post-scripts/set-user-home.ks
+
+%include /usr/share/anaconda/post-scripts/disable-fedora-flatpak.ks
+%include /usr/share/anaconda/post-scripts/install-flatpaks.ks
+%include /usr/share/anaconda/post-scripts/restore-selinux-labels.ks
+# Must run last because set-kargs writes a new bootversion.
+%include /usr/share/anaconda/post-scripts/set-vconsole-keymap.ks
+
+lang en_GB.UTF-8
+keyboard gb
+timezone Europe/London --utc
+ignoredisk --only-use=vdb
+clearpart --all --initlabel --drives=vdb
+autopart --type=btrfs
+rootpw --lock
+xconfig --startxonboot
+user --name=tester --password=tester --plaintext --groups=wheel
++ cp /tmp/test.ks /usr/share/anaconda/interactive-defaults.ks
+++ id -u liveuser
++ user=1000
++ export PKEXEC_UID=1000 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus WAYLAND_DISPLAY=/run/user/1000/wayland-0
++ PKEXEC_UID=1000
++ XDG_RUNTIME_DIR=/run/user/1000
++ DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
++ WAYLAND_DISPLAY=/run/user/1000/wayland-0
++ python3 /run/kit/begin.py anaconda --liveinst --text
+failed to load module mpath: libbd_mpath.so.3: cannot open shared object file: No such file or directory
+Starting installer, one moment...
+anaconda 45.30-1.fc45 for anaconda bluesky (pre-release) started.
+ * installation log files are stored in /tmp during the installation
+ * shell is available on TTY2 and in second TMUX pane (ctrl+b, then press 2)
+ * if the graphical installation interface fails to start, try again with the
+   inst.text boot option to start text installation
+ * when reporting a bug add logs from /tmp as separate text/plain attachments
+22:01:26 Running pre-installation scripts
+================================================================================
+================================================================================
+Installation
+
+1) [x] Language settings                 2) [x] Time settings
+       (English (United Kingdom))               (Europe/London timezone)
+3) [!] Installation Destination          4) [ ] Root password
+       (Processing...)                          (Root account is disabled)
+5) [x] User creation
+       (Administrator tester will be
+       created)
+
+Please make a selection from the above ['b' to begin installation, 'q' to quit,
+'r' to refresh]: r
+================================================================================
+================================================================================
+Installation
+
+1) [x] Language settings                 2) [x] Time settings
+       (English (United Kingdom))               (Europe/London timezone)
+3) [!] Installation Destination          4) [ ] Root password
+       (Automatic partitioning                  (Root account is disabled)
+       selected)
+5) [x] User creation
+       (Administrator tester will be
+       created)
+
+Please make a selection from the above ['b' to begin installation, 'q' to quit,
+'r' to refresh]: 3
+Probing storage...
+================================================================================
+================================================================================
+Installation Destination
+
+1) [x] DISK: 80 GiB (vdb)
+2) [ ] DISK: 3 GiB (vdc)
+3) [ ] Select all
+
+1 disk selected; 80 GiB capacity; 80 GiB free
+
+Please make a selection from the above ['c' to continue, 'q' to quit, 'r' to
+refresh]: c
+================================================================================
+================================================================================
+Partitioning Options
+
+1) [ ] Replace Existing Linux system(s)
+2) [x] Use All Space
+3) [ ] Use Free Space
+4) [ ] Manually assign mount points
+
+Installation requires partitioning of your hard drive. Select what space to use
+for the install target or manually assign mount points.
+
+Please make a selection from the above ['c' to continue, 'q' to quit, 'r' to
+refresh]: c
+Reverting previous configuration. This may take a moment...
+================================================================================
+================================================================================
+Partition Scheme Options
+
+1) [ ] Standard Partition
+2) [x] Btrfs
+3) [ ] LVM
+4) [ ] LVM Thin Provisioning
+
+Select a partition scheme configuration.
+
+Please make a selection from the above ['c' to continue, 'q' to quit, 'r' to
+refresh]: c
+Saving storage configuration...
+Checking storage configuration...
+
+================================================================================
+================================================================================
+Installation
+
+1) [x] Language settings                 2) [x] Time settings
+       (English (United Kingdom))               (Europe/London timezone)
+3) [x] Installation Destination          4) [ ] Root password
+       (Automatic partitioning                  (Root account is disabled)
+       selected)
+5) [x] User creation
+       (Administrator tester will be
+       created)
+
+Please make a selection from the above ['b' to begin installation, 'q' to quit,
+'r' to refresh]: b
+================================================================================
+================================================================================
+Progress
+
+Setting up the installation environment
+.
+Configuring storage
+Creating disklabel on /dev/vdb
+Creating ext4 on /dev/vdb2
+Creating btrfs on /dev/vdb3
+Creating btrfs on /dev/vdb3
+Creating btrfs on /dev/vdb3
+Creating btrfs on /dev/vdb3
+Creating btrfs on /dev/vdb3
+Creating efi on /dev/vdb1
+.
+Running pre-installation scripts
+.
+Running pre-installation tasks
+.
+Installing the software
+Bootc deployment in progress: containers-storage:ghcr.io/jlmjlmjlm14159/steamos-alternative:latest
+Deploying image...
+Deploying image: Installing image: ostree-image-signed:docker://ghcr.io/jlmjlmjlm14159/steamos-alternative:latest
+Deploying image: Initializing ostree layout
+Deploying image: layers already present: 0; layers needed: 264 (4.8 GB)
+Deploying image: Deploying container image...done (3 minutes)
+Deploying image: Bootloader: grub
+Deploying image: Installing bootloader via bootupd
+Deploying image: Executing: "efibootmgr" "--create" "--disk" "/dev/vdb" "--part" "1" "--loader" "\\EFI\\fedora\\shimx64.efi" "--label" "Vivid"
+Deploying image: BootCurrent: 0002
+Deploying image: Timeout: 0 seconds
+Deploying image: BootOrder: 0005,0002,0003,0000,0001,0004
+Deploying image: Boot0000* BootManagerMenuApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(eec25bdc-67f2-4d95-b1d5-f81b2039d11d)
+Deploying image: Boot0001* EFI Firmware Setup	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Deploying image: Boot0002* UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:03.0-2	PciRoot(0x0)/Pci(0x3,0x0)/USB(1,0){auto_created_boot_option}
+Deploying image: Boot0003* UEFI Misc Device	PciRoot(0x0)/Pci(0x5,0x0){auto_created_boot_option}
+Deploying image: Boot0004* EFI Internal Shell	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(7c04a583-9e3e-4f1c-ad65-e05268d0b4d1)
+Deploying image: Boot0005* Vivid	HD(1,GPT,45c9f95c-d5dc-4640-a442-bbf786694556,0x800,0x12c000)/\EFI\fedora\shimx64.efi
+Deploying image: Added 01_users.cfg
+Deploying image: Added 08_greenboot.cfg
+Deploying image: Added 10_blscfg.cfg
+Deploying image: Added 14_menu_show_once.cfg
+Deploying image: Added 30_uefi-firmware.cfg
+Deploying image: Added 41_custom.cfg
+Deploying image: Installed: grub.cfg
+Deploying image: Installed: bootuuid.cfg
+Deploying image: Installed: "EFI/fedora/grub.cfg"
+Deploying image: Installed: "EFI/fedora/bootuuid.cfg"
+Deploying image: Trimming root
+Deploying image: .: 65.4 GiB (70179721216 bytes) trimmed
+Deploying image: Finalizing filesystem root
+Deploying image: Trimming boot
+Deploying image: boot: 1.6 GiB (1747972096 bytes) trimmed
+Deploying image: Finalizing filesystem boot
+Deploying image: Installation complete!
+Bootc deployment complete: containers-storage:ghcr.io/jlmjlmjlm14159/steamos-alternative:latest
+.
+Configuring storage
+.
+Installing boot loader
+.
+Performing post-installation setup tasks
+.
+Importing certificates
+.
+Configuring installed system
+.
+Writing network configuration
+.
+Creating users
+.
+Configuring addons
+.
+Generating initramfs
+....
+Storing configuration files and kickstarts
+.
+Running post-installation scripts
+.
+Finalizing installation
+.
+Complete!
+Installation complete. Press ENTER to quit: 
++ code=0
++ echo 'anaconda finished: 0'
+anaconda finished: 0
++ '[' 0 = 0 ']'
++ '[' 0 = 0 ']'
++ echo 'TEST: installed'
+TEST: installed
++ sync
++ poweroff

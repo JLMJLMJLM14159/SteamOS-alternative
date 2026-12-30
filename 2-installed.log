@@ -1,0 +1,515 @@
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0005 "Vivid" from HD(1,GPT,45C9F95C-D5DC-4640-A442-BBF786694556,0x800,0x12C000)/\EFI\fedora\shimx64.efi
+BdsDxe: starting Boot0005 "Vivid" from HD(1,GPT,45C9F95C-D5DC-4640-A442-BBF786694556,0x800,0x12C000)/\EFI\fedora\shimx64.efi
+[0m[30m[40m[2J[001;001H[0m[37m[40m[002;072HGRUB version 2.12
+
+[004;002H┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐[005;002H│[005;159H│[006;002H│[006;159H│[007;002H│[007;159H│[008;002H│[008;159H│[009;002H│[009;159H│[010;002H│[010;159H│[011;002H│[011;159H│[012;002H│[012;159H│[013;002H│[013;159H│[014;002H│[014;159H│[015;002H│[015;159H│[016;002H│[016;159H│[017;002H│[017;159H│[018;002H│[018;159H│[019;002H│[019;159H│[020;002H│[020;159H│[021;002H│[021;159H│[022;002H│[022;159H│[023;002H│[023;159H│[024;002H│[024;159H│[025;002H│[025;159H│[026;002H│[026;159H│[027;002H│[027;159H│[028;002H│[028;159H│[029;002H│[029;159H│[030;002H│[030;159H│[031;002H│[031;159H│[032;002H│[032;159H│[033;002H│[033;159H│[034;002H│[034;159H│[035;002H│[035;159H│[036;002H└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘[037;002H[038;002H     Use the ▲ and ▼ keys to select which entry is highlighted.                                                                                          
+      Press enter to boot the selected OS, `e' to edit the commands before booting or `c' for a command-line. ESC to return previous menu.                [005;160H [0m[30m[47m[005;003H*Vivid (ostree:0)                                                                                                                                           [0m[37m[40m[005;158H[006;003H UEFI Firmware Settings                                                                                                                                     [006;158H[007;003H                                                                                                                                                            [007;158H[008;003H                                                                                                                                                            [008;158H[009;003H                                                                                                                                                            [009;158H[010;003H                                                                                                                                                            [010;158H[011;003H                                                                                                                                                            [011;158H[012;003H                                                                                                                                                            [012;158H[013;003H                                                                                                                                                            [013;158H[014;003H                                                                                                                                                            [014;158H[015;003H                                                                                                                                                            [015;158H[016;003H                                                                                                                                                            [016;158H[017;003H                                                                                                                                                            [017;158H[018;003H                                                                                                                                                            [018;158H[019;003H                                                                                                                                                            [019;158H[020;003H                                                                                                                                                            [020;158H[021;003H                                                                                                                                                            [021;158H[022;003H                                                                                                                                                            [022;158H[023;003H                                                                                                                                                            [023;158H[024;003H                                                                                                                                                            [024;158H[025;003H                                                                                                                                                            [025;158H[026;003H                                                                                                                                                            [026;158H[027;003H                                                                                                                                                            [027;158H[028;003H                                                                                                                                                            [028;158H[029;003H                                                                                                                                                            [029;158H[030;003H                                                                                                                                                            [030;158H[031;003H                                                                                                                                                            [031;158H[032;003H                                                                                                                                                            [032;158H[033;003H                                                                                                                                                            [033;158H[034;003H                                                                                                                                                            [034;158H[035;003H                                                                                                                                                            [035;158H[035;160H [005;158H[040;001H   The highlighted entry will be executed automatically in 1s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 0s.                                                                                                 [005;158H[0m[30m[40m[2J[001;001H[0m[37m[40m[0m[30m[40m[2J[001;001H[0m[37m[40m  Booting `Vivid (ostree:0)'
+
+TEST: start number 2
+=== end of the previous start
+[    1.647457] vivid kernel: Speculative Return Stack Overflow: IBPB-extending microcode not applied!
+[    1.647467] vivid kernel: Speculative Return Stack Overflow: WARNING: See https://kernel.org/doc/html/latest/admin-guide/hw-vuln/srso.html for mitigation options.
+[    1.648172] vivid kernel: virt/tdx: TDX not supported by the host platform
+[    1.678393] vivid kernel: gcadapter_oc: loading out-of-tree module taints kernel.
+[    1.652592] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:12: Failed to resolve group 'audio': Unknown group
+[    1.652620] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:13: Failed to resolve group 'audio': Unknown group
+[    1.652708] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:14: Failed to resolve group 'disk': Unknown group
+[    1.652747] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:18: Failed to resolve group 'kvm': Unknown group
+[    1.652768] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:19: Failed to resolve group 'kvm': Unknown group
+[    1.652790] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:20: Failed to resolve group 'kvm': Unknown group
+[    1.653420] vivid systemd-tmpfiles[248]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.653474] vivid systemd-tmpfiles[248]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-X,group:wheel:r-X", ignoring: Invalid argument
+[    1.653552] vivid systemd-tmpfiles[248]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.653586] vivid systemd-tmpfiles[248]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.653610] vivid systemd-tmpfiles[248]: Failed to parse ACL "group:adm:r--,group:wheel:r--", ignoring: Invalid argument
+[    1.703108] vivid systemd-tmpfiles[258]: /usr/lib/tmpfiles.d/systemd.conf:11: Failed to resolve group 'utmp': Unknown group
+[    1.703364] vivid systemd-tmpfiles[258]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.703403] vivid systemd-tmpfiles[258]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-X,group:wheel:r-X", ignoring: Invalid argument
+[    1.703496] vivid systemd-tmpfiles[258]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.703568] vivid systemd-tmpfiles[258]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.703606] vivid systemd-tmpfiles[258]: Failed to parse ACL "group:adm:r--,group:wheel:r--", ignoring: Invalid argument
+[    1.704192] vivid systemd-tmpfiles[258]: /usr/lib/tmpfiles.d/var.conf:15: Failed to resolve group 'utmp': Unknown group
+[    1.704208] vivid systemd-tmpfiles[258]: /usr/lib/tmpfiles.d/var.conf:16: Failed to resolve group 'utmp': Unknown group
+[    1.704224] vivid systemd-tmpfiles[258]: /usr/lib/tmpfiles.d/var.conf:17: Failed to resolve group 'utmp': Unknown group
+[    1.706851] vivid systemd-sysctl[257]: Couldn't write 'bbr' to 'net/ipv4/tcp_congestion_control', ignoring: No such file or directory
+[    1.896168] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:13 Failed to resolve group 'clock', ignoring: Unknown group
+[    1.896691] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:34 Failed to resolve group 'clock', ignoring: Unknown group
+[    1.897158] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:43 Failed to resolve group 'tty', ignoring: Unknown group
+[    1.897581] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:44 Failed to resolve group 'tty', ignoring: Unknown group
+[    1.897973] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:45 Failed to resolve group 'tty', ignoring: Unknown group
+[    1.898413] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:46 Failed to resolve group 'tty', ignoring: Unknown group
+[    1.899303] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:49 Failed to resolve group 'kmem', ignoring: Unknown group
+[    1.899711] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:51 Failed to resolve group 'input', ignoring: Unknown group
+[    1.900144] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:54 Failed to resolve group 'video', ignoring: Unknown group
+[    1.900515] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:55 Failed to resolve group 'video', ignoring: Unknown group
+[    1.900954] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:56 Failed to resolve group 'video', ignoring: Unknown group
+[    1.901403] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:57 Failed to resolve group 'video', ignoring: Unknown group
+[    1.901815] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:58 Failed to resolve group 'video', ignoring: Unknown group
+[    1.902276] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:59 Failed to resolve group 'video', ignoring: Unknown group
+[    1.902682] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:61 Failed to resolve group 'render', ignoring: Unknown group
+[    1.903095] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:62 Failed to resolve group 'render', ignoring: Unknown group
+[    1.903481] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:63 Failed to resolve group 'render', ignoring: Unknown group
+[    1.903899] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:65 Failed to resolve group 'sgx', ignoring: Unknown group
+[    1.904342] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:66 Failed to resolve group 'sgx', ignoring: Unknown group
+[    1.904766] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:71 Failed to resolve group 'audio', ignoring: Unknown group
+[    1.905257] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:82 Failed to resolve group 'audio', ignoring: Unknown group
+[    1.905709] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:83 Failed to resolve group 'audio', ignoring: Unknown group
+[    1.906143] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:84 Failed to resolve group 'video', ignoring: Unknown group
+[    1.906552] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:86 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.906948] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:87 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.907456] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:88 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.907875] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:89 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.908344] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:90 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.908763] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:91 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.909199] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:93 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.910386] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:101 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.910814] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:102 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.911233] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:103 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.911620] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:104 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.911973] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:105 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.912366] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:106 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.912746] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:107 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.913178] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:116 Failed to resolve group 'kvm', ignoring: Unknown group
+[    1.913606] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:121 Failed to resolve group 'kvm', ignoring: Unknown group
+[    1.913957] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:123 Failed to resolve group 'kvm', ignoring: Unknown group
+[    1.914364] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/50-udev-default.rules:125 Failed to resolve group 'kvm', ignoring: Unknown group
+[    1.914964] vivid systemd-udevd[385]: /usr/lib/udev/rules.d/60-block.rules:16 Failed to resolve group 'disk', ignoring: Unknown group
+[    4.210783] vivid systemd-sysusers[662]: /usr/lib/sysusers.d/openrazer.conf:3: Conflict with earlier configuration for group 'plugdev' in /usr/lib/sysusers.d/00-plugdev.conf:1, ignoring line.
+[    5.637078] vivid kernel: kauditd_printk_skb: 48 callbacks suppressed
+[   10.252359] vivid (udev-worker)[690]: sr0: Process '/usr/sbin/pktsetup -i -d 11:0' failed with exit code 1.
+[   10.910045] vivid kernel: kauditd_printk_skb: 41 callbacks suppressed
+[   12.873402] vivid (udev-worker)[702]: event0: Process '/bin/input-remapper-control --command autoload --device /dev/input/event0' failed with exit code 1.
+[   12.922340] vivid (udev-worker)[690]: event1: Process '/bin/input-remapper-control --command autoload --device /dev/input/event1' failed with exit code 1.
+[   12.969262] vivid (udev-worker)[701]: event3: Process '/bin/input-remapper-control --command autoload --device /dev/input/event3' failed with exit code 1.
+[   12.981564] vivid (udev-worker)[703]: event4: Process '/bin/input-remapper-control --command autoload --device /dev/input/event4' failed with exit code 1.
+[   13.008388] vivid (udev-worker)[691]: event2: Process '/bin/input-remapper-control --command autoload --device /dev/input/event2' failed with exit code 1.
+[   13.027432] vivid (udev-worker)[708]: event5: Process '/bin/input-remapper-control --command autoload --device /dev/input/event5' failed with exit code 1.
+[   14.556824] vivid systemd-tmpfiles[1735]: "/home" already exists and is not a directory.
+[   14.556938] vivid systemd-tmpfiles[1735]: "/srv" already exists and is not a directory.
+[   14.564727] vivid systemd-tmpfiles[1735]: "/root" already exists and is not a directory.
+[   14.598597] vivid systemd-tmpfiles[1735]: fchmod() of / failed: Read-only file system
+[   18.126678] vivid (dprobe-wrapper)[1802]: lm_sensors.service: Referenced but unset environment variable evaluates to an empty string: BUS_MODULES, HWMON_MODULES
+[   18.460621] vivid systemd[1]: Failed to subscribe to NameOwnerChanged signal for 'fi.w1.wpa_supplicant1': Device or resource busy
+[   19.854689] vivid accounts-daemon[1987]: Unable to open /etc/tcb: No such file or directory
+[   19.707685] vivid systemd[1]: Starting systemd-logind.service - User Login Management...
+[   19.867206] vivid systemd-logind[1990]: New seat seat0.
+[   19.871136] vivid systemd-logind[1990]: Watching system buttons on /dev/input/event0 (Power Button)
+[   19.871175] vivid systemd-logind[1990]: Watching system buttons on /dev/input/event1 (AT Translated Set 2 keyboard)
+[   19.906224] vivid systemd[1]: Started systemd-logind.service - User Login Management.
+[   21.900098] vivid systemd[1]: Starting bazzite-hardware-setup.service - Configure Bazzite for current hardware...
+[   21.931384] vivid bazzite-hardware-setup[2516]: cat: /etc/bazzite/hws_version: No such file or directory
+[   21.935484] vivid bazzite-hardware-setup[2517]: cat: /etc/bazzite/image_name: No such file or directory
+[   21.939047] vivid bazzite-hardware-setup[2518]: cat: /etc/bazzite/image_branch: No such file or directory
+[   21.941415] vivid bazzite-hardware-setup[2520]: cat: /etc/bazzite/fedora_version: No such file or directory
+[   22.024851] vivid bazzite-hardware-setup[2508]: Current kargs: root=UUID=38646bf3-45d6-4898-8d3d-eb411406c28f rootflags=subvol=/root rw boot=UUID=7191106f-c05b-4d92-bcb0-b8c1aa647793 quiet rhgb rootflags=compress=zstd:1 ostree=/ostree/boot.0/default/5ca57a3585c53f0917458e6e952b7cc8897bd8c0f23c9c197fbfcd151886c4f5/0 vconsole.keymap=gb
+[   22.062381] vivid bazzite-hardware-setup[2508]: Adding needed kargs for bluetooth
+[   22.096207] vivid bazzite-hardware-setup[2508]: Current minimum-free ZRAM value: 67584
+[   22.098085] vivid bazzite-hardware-setup[2567]: vm.min_free_kbytes = 101599
+[   22.099234] vivid bazzite-hardware-setup[2508]: Found needed minimum-free ZRAM changes, applying the following: 101599
+[   22.139063] vivid bazzite-hardware-setup[2508]: Found needed karg changes, applying the following: --append-if-missing=bluetooth.disable_ertm=1
+[   24.220600] vivid chronyd[1789]: System clock wrong by 1.306137 seconds
+[   25.526782] vivid chronyd[1789]: System clock was stepped by 1.306137 seconds
+=== labels
+-rw-r--r--. 1 root root system_u:object_r:passwd_file_t:s0   79 Dec 30 22:18 /etc/passwd
+-rw-------. 1 root root system_u:object_r:passwd_file_t:s0    0 Dec 30 22:18 /etc/.pwd.lock
+----------. 1 root root system_u:object_r:shadow_t:s0      1252 Dec 30 22:18 /etc/shadow
+system_u:object_r:home_root_t:s0 /home/linuxbrew
+system_u:object_r:home_root_t:s0 /home/tester
+inactive
+active
+active
+      1 audit: type=1400 audit(1798669117.923:63): avc:  denied  { create } for  pid=773 comm="systemd-random-" name="random-seed" scontext=system_u:system_r:init_t:s0 tcontext=system_u:object_r:var_t:s0 tclass=file permissive=0
+      1 audit: type=1400 audit(1798669117.937:64): avc:  denied  { create } for  pid=633 comm="systemd-journal" name="journal" scontext=system_u:system_r:syslogd_t:s0 tcontext=system_u:object_r:var_t:s0 tclass=dir permissive=0
+      1 AVC avc:  denied  { create } for  pid=633 comm="systemd-journal" name="journal" scontext=system_u:system_r:syslogd_t:s0 tcontext=system_u:object_r:var_t:s0 tclass=dir permissive=0
+      1 AVC avc:  denied  { create } for  pid=773 comm="systemd-random-" name="random-seed" scontext=system_u:system_r:init_t:s0 tcontext=system_u:object_r:var_t:s0 tclass=file permissive=0
+      1 AVC avc:  denied  { mac_admin } for  pid=2499 comm="chcon" capability=33  scontext=system_u:system_r:tuned_t:s0 tcontext=system_u:system_r:tuned_t:s0 tclass=capability2 permissive=0
+      1 AVC avc:  denied  { mac_admin } for  pid=2501 comm="chcon" capability=33  scontext=system_u:system_r:tuned_t:s0 tcontext=system_u:system_r:tuned_t:s0 tclass=capability2 permissive=0
+      1 AVC avc:  denied  { mac_admin } for  pid=2885 comm="chcon" capability=33  scontext=system_u:system_r:tuned_t:s0 tcontext=system_u:system_r:tuned_t:s0 tclass=capability2 permissive=0
+      1 AVC avc:  denied  { mac_admin } for  pid=2886 comm="chcon" capability=33  scontext=system_u:system_r:tuned_t:s0 tcontext=system_u:system_r:tuned_t:s0 tclass=capability2 permissive=0
+[   47.623327] vivid systemd[1]: tuned-ppd.service: Failed with result 'exit-code'.
+[   47.623972] vivid systemd[1]: Failed to start tuned-ppd.service - PPD-to-TuneD API Translation Daemon.
+[   70.891528] vivid bazzite-hardware-setup[2690]: Staging deployment...done
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0005 "Vivid" from HD(1,GPT,45C9F95C-D5DC-4640-A442-BBF786694556,0x800,0x12C000)/\EFI\fedora\shimx64.efi
+BdsDxe: starting Boot0005 "Vivid" from HD(1,GPT,45C9F95C-D5DC-4640-A442-BBF786694556,0x800,0x12C000)/\EFI\fedora\shimx64.efi
+TEST: start number 2
+=== end of the previous start
+[    1.575622] vivid kernel: Speculative Return Stack Overflow: IBPB-extending microcode not applied!
+[    1.575633] vivid kernel: Speculative Return Stack Overflow: WARNING: See https://kernel.org/doc/html/latest/admin-guide/hw-vuln/srso.html for mitigation options.
+[    1.576483] vivid kernel: virt/tdx: TDX not supported by the host platform
+[    1.609560] vivid kernel: gcadapter_oc: loading out-of-tree module taints kernel.
+[    1.583901] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:12: Failed to resolve group 'audio': Unknown group
+[    1.583927] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:13: Failed to resolve group 'audio': Unknown group
+[    1.583948] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:14: Failed to resolve group 'disk': Unknown group
+[    1.583985] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:18: Failed to resolve group 'kvm': Unknown group
+[    1.584056] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:19: Failed to resolve group 'kvm': Unknown group
+[    1.584113] vivid systemd-tmpfiles[248]: /usr/lib/tmpfiles.d/static-nodes-permissions.conf:20: Failed to resolve group 'kvm': Unknown group
+[    1.585036] vivid systemd-tmpfiles[248]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.585128] vivid systemd-tmpfiles[248]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-X,group:wheel:r-X", ignoring: Invalid argument
+[    1.585237] vivid systemd-tmpfiles[248]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.585287] vivid systemd-tmpfiles[248]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.585358] vivid systemd-tmpfiles[248]: Failed to parse ACL "group:adm:r--,group:wheel:r--", ignoring: Invalid argument
+[    1.630442] vivid systemd-tmpfiles[256]: /usr/lib/tmpfiles.d/systemd.conf:11: Failed to resolve group 'utmp': Unknown group
+[    1.630733] vivid systemd-tmpfiles[256]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.630779] vivid systemd-tmpfiles[256]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-X,group:wheel:r-X", ignoring: Invalid argument
+[    1.630891] vivid systemd-tmpfiles[256]: Failed to parse ACL "d:group::r-x,d:group:adm:r-x,d:group:wheel:r-x,group::r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.630950] vivid systemd-tmpfiles[256]: Failed to parse ACL "d:group:adm:r-x,d:group:wheel:r-x,group:adm:r-x,group:wheel:r-x", ignoring: Invalid argument
+[    1.631048] vivid systemd-tmpfiles[256]: Failed to parse ACL "group:adm:r--,group:wheel:r--", ignoring: Invalid argument
+[    1.631646] vivid systemd-tmpfiles[256]: /usr/lib/tmpfiles.d/var.conf:15: Failed to resolve group 'utmp': Unknown group
+[    1.631670] vivid systemd-tmpfiles[256]: /usr/lib/tmpfiles.d/var.conf:16: Failed to resolve group 'utmp': Unknown group
+[    1.631691] vivid systemd-tmpfiles[256]: /usr/lib/tmpfiles.d/var.conf:17: Failed to resolve group 'utmp': Unknown group
+[    1.638650] vivid systemd-sysctl[258]: Couldn't write 'bbr' to 'net/ipv4/tcp_congestion_control', ignoring: No such file or directory
+[    1.846439] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:13 Failed to resolve group 'clock', ignoring: Unknown group
+[    1.846928] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:34 Failed to resolve group 'clock', ignoring: Unknown group
+[    1.847470] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:43 Failed to resolve group 'tty', ignoring: Unknown group
+[    1.847865] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:44 Failed to resolve group 'tty', ignoring: Unknown group
+[    1.848353] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:45 Failed to resolve group 'tty', ignoring: Unknown group
+[    1.848753] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:46 Failed to resolve group 'tty', ignoring: Unknown group
+[    1.849570] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:49 Failed to resolve group 'kmem', ignoring: Unknown group
+[    1.849948] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:51 Failed to resolve group 'input', ignoring: Unknown group
+[    1.850427] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:54 Failed to resolve group 'video', ignoring: Unknown group
+[    1.850800] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:55 Failed to resolve group 'video', ignoring: Unknown group
+[    1.851257] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:56 Failed to resolve group 'video', ignoring: Unknown group
+[    1.851657] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:57 Failed to resolve group 'video', ignoring: Unknown group
+[    1.852103] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:58 Failed to resolve group 'video', ignoring: Unknown group
+[    1.852503] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:59 Failed to resolve group 'video', ignoring: Unknown group
+[    1.852877] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:61 Failed to resolve group 'render', ignoring: Unknown group
+[    1.853368] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:62 Failed to resolve group 'render', ignoring: Unknown group
+[    1.853741] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:63 Failed to resolve group 'render', ignoring: Unknown group
+[    1.854200] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:65 Failed to resolve group 'sgx', ignoring: Unknown group
+[    1.854599] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:66 Failed to resolve group 'sgx', ignoring: Unknown group
+[    1.854997] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:71 Failed to resolve group 'audio', ignoring: Unknown group
+[    1.855489] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:82 Failed to resolve group 'audio', ignoring: Unknown group
+[    1.855895] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:83 Failed to resolve group 'audio', ignoring: Unknown group
+[    1.856389] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:84 Failed to resolve group 'video', ignoring: Unknown group
+[    1.856759] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:86 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.857221] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:87 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.857594] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:88 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.857963] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:89 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.858426] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:90 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.858808] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:91 Failed to resolve group 'lp', ignoring: Unknown group
+[    1.859326] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:93 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.860600] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:101 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.860981] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:102 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.861434] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:103 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.861811] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:104 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.862320] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:105 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.862736] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:106 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.863201] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:107 Failed to resolve group 'disk', ignoring: Unknown group
+[    1.863618] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:116 Failed to resolve group 'kvm', ignoring: Unknown group
+[    1.864060] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:121 Failed to resolve group 'kvm', ignoring: Unknown group
+[    1.864505] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:123 Failed to resolve group 'kvm', ignoring: Unknown group
+[    1.864879] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/50-udev-default.rules:125 Failed to resolve group 'kvm', ignoring: Unknown group
+[    1.865596] vivid systemd-udevd[384]: /usr/lib/udev/rules.d/60-block.rules:16 Failed to resolve group 'disk', ignoring: Unknown group
+[    4.153241] vivid systemd-sysusers[661]: /usr/lib/sysusers.d/openrazer.conf:3: Conflict with earlier configuration for group 'plugdev' in /usr/lib/sysusers.d/00-plugdev.conf:1, ignoring line.
+[    5.502083] vivid kernel: kauditd_printk_skb: 49 callbacks suppressed
+[   10.065494] vivid (udev-worker)[683]: sr0: Process '/usr/sbin/pktsetup -i -d 11:0' failed with exit code 1.
+[   10.838193] vivid kernel: kauditd_printk_skb: 44 callbacks suppressed
+[   12.643813] vivid (udev-worker)[699]: event3: Process '/bin/input-remapper-control --command autoload --device /dev/input/event3' failed with exit code 1.
+[   12.746316] vivid (udev-worker)[692]: event0: Process '/bin/input-remapper-control --command autoload --device /dev/input/event0' failed with exit code 1.
+[   12.767752] vivid (udev-worker)[686]: event1: Process '/bin/input-remapper-control --command autoload --device /dev/input/event1' failed with exit code 1.
+[   12.768656] vivid (udev-worker)[690]: event2: Process '/bin/input-remapper-control --command autoload --device /dev/input/event2' failed with exit code 1.
+[   12.777187] vivid (udev-worker)[700]: event5: Process '/bin/input-remapper-control --command autoload --device /dev/input/event5' failed with exit code 1.
+[   12.778309] vivid (udev-worker)[689]: event4: Process '/bin/input-remapper-control --command autoload --device /dev/input/event4' failed with exit code 1.
+[   14.312602] vivid systemd-tmpfiles[1734]: "/home" already exists and is not a directory.
+[   14.312688] vivid systemd-tmpfiles[1734]: "/srv" already exists and is not a directory.
+[   14.318968] vivid systemd-tmpfiles[1734]: "/root" already exists and is not a directory.
+[   14.344456] vivid systemd-tmpfiles[1734]: fchmod() of / failed: Read-only file system
+[   14.766866] vivid (dprobe-wrapper)[1792]: lm_sensors.service: Referenced but unset environment variable evaluates to an empty string: BUS_MODULES, HWMON_MODULES
+[   16.447696] vivid accounts-daemon[1969]: Unable to open /etc/tcb: No such file or directory
+[   16.270350] vivid systemd[1]: Starting systemd-logind.service - User Login Management...
+[   16.417370] vivid systemd-logind[1972]: New seat seat0.
+[   16.421739] vivid systemd-logind[1972]: Watching system buttons on /dev/input/event0 (Power Button)
+[   16.421796] vivid systemd-logind[1972]: Watching system buttons on /dev/input/event1 (AT Translated Set 2 keyboard)
+[   16.428520] vivid systemd[1]: Started systemd-logind.service - User Login Management.
+[   17.581528] vivid systemd[1]: Starting bazzite-hardware-setup.service - Configure Bazzite for current hardware...
+[   17.618886] vivid bazzite-hardware-setup[2182]: Hardware setup already ran for version 93, skipping
+[   17.619932] vivid systemd[1]: Finished bazzite-hardware-setup.service - Configure Bazzite for current hardware.
+[   17.705892] vivid systemd[1]: Starting plasmalogin.service - Plasma Login Manager...
+[   17.746929] vivid systemd[1]: Started plasmalogin.service - Plasma Login Manager.
+[   17.969100] vivid plasmalogin-helper[2319]: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+[   17.969100] vivid plasmalogin-helper[2319]: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+                                               Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+                                               Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+                                               If this causes problems, reconfigure your locale. See the locale(1) manual
+                                               If this causes problems, reconfigure your locale. See the locale(1) manual
+                                               for more information.
+                                               for more information.
+[   17.989554] vivid plasmalogin-helper[2319]: pam_unix(plasmalogin-greeter:session): session opened for user plasmalogin(uid=966) by (uid=0)
+[   18.027183] vivid systemd-logind[1972]: New session 'c1' of user 'plasmalogin' with class 'greeter' and type 'wayland'.
+[   18.167738] vivid (udev-worker)[689]: sr0: Process '/usr/sbin/pktsetup -i -d 11:0' failed with exit code 1.
+[   18.188243] vivid systemd-logind[1972]: New session '1' of user 'plasmalogin' with class 'manager-early' and type 'unspecified'.
+[   18.481496] vivid plasmalogin-helper[2319]: Starting Wayland user session: "/etc/plasmalogin/wayland-session" "/usr/bin/startplasma-login-wayland"
+[   18.526399] vivid dbus-broker-launch[2672]: Service file '/usr/share//dbus-1/services/org.kde.dolphin.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+[   18.529328] vivid dbus-broker-launch[2672]: Service file '/usr/share//dbus-1/services/org.kde.plasma.Notifications.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+[   18.678585] vivid accounts-daemon[1969]: Unable to open /etc/tcb: No such file or directory
+[   19.204273] vivid kwin_wayland[2847]: KWIN environment variables: QList("KWIN_USE_OVERLAYS=0")
+[   20.280610] vivid kwin_wayland[2847]: XKB: [XKB-107] inet:442:58: unrecognized keysym "XF86ElectronicPrivacyScreenOn"
+[   20.280640] vivid kwin_wayland[2847]: XKB: [XKB-107] inet:443:58: unrecognized keysym "XF86ElectronicPrivacyScreenOff"
+[   20.280653] vivid kwin_wayland[2847]: XKB: [XKB-107] inet:444:58: unrecognized keysym "XF86ActionOnSelection"
+[   20.280664] vivid kwin_wayland[2847]: XKB: [XKB-107] inet:445:58: unrecognized keysym "XF86ContextualInsert"
+[   20.280676] vivid kwin_wayland[2847]: XKB: [XKB-107] inet:446:58: unrecognized keysym "XF86ContextualQuery"
+[   20.747969] vivid wireplumber[3121]: spa.bluez5: BlueZ system service is not available
+[   20.762926] vivid plasma-keyboard[3140]: qtvirtualkeyboard currently is not supported at client-side, use QT_IM_MODULES=qtvirtualkeyboard at compositor-side.
+[   22.107620] vivid kwin_wayland[2847]: Input method is trying to show itself but without a context. Aborting.
+=== labels
+-rw-r--r--. 1 root root system_u:object_r:passwd_file_t:s0   79 Dec 30 22:18 /etc/passwd
+-rw-------. 1 root root system_u:object_r:passwd_file_t:s0    0 Dec 30 22:18 /etc/.pwd.lock
+----------. 1 root root system_u:object_r:shadow_t:s0      1252 Dec 30 22:18 /etc/shadow
+system_u:object_r:home_root_t:s0 /home/linuxbrew
+system_u:object_r:home_root_t:s0 /home/tester
+inactive
+active
+active
+      1 AVC avc:  denied  { execute } for  pid=2683 comm="wayland-session" name="brew" dev="vdb3" ino=576 scontext=system_u:system_r:xdm_t:s0-s0:c0.c1023 tcontext=system_u:object_r:home_root_t:s0 tclass=file permissive=0
+      2 AVC avc:  denied  { getattr } for  pid=2683 comm="wayland-session" path="/var/home/linuxbrew/.linuxbrew/Homebrew/bin/brew" dev="vdb3" ino=576 scontext=system_u:system_r:xdm_t:s0-s0:c0.c1023 tcontext=system_u:object_r:home_root_t:s0 tclass=file permissive=0
+      1 AVC avc:  denied  { mac_admin } for  pid=2103 comm="chcon" capability=33  scontext=system_u:system_r:unconfined_service_t:s0 tcontext=system_u:system_r:unconfined_service_t:s0 tclass=capability2 permissive=0
+      1 AVC avc:  denied  { mac_admin } for  pid=2110 comm="chcon" capability=33  scontext=system_u:system_r:unconfined_service_t:s0 tcontext=system_u:system_r:unconfined_service_t:s0 tclass=capability2 permissive=0
+      1 AVC avc:  denied  { mac_admin } for  pid=2120 comm="chcon" capability=33  scontext=system_u:system_r:unconfined_service_t:s0 tcontext=system_u:system_r:unconfined_service_t:s0 tclass=capability2 permissive=0
+      1 AVC avc:  denied  { mac_admin } for  pid=2121 comm="chcon" capability=33  scontext=system_u:system_r:unconfined_service_t:s0 tcontext=system_u:system_r:unconfined_service_t:s0 tclass=capability2 permissive=0
+      1 AVC avc:  denied  { mac_admin } for  pid=2173 comm="chcon" capability=33  scontext=system_u:system_r:tuned_t:s0 tcontext=system_u:system_r:tuned_t:s0 tclass=capability2 permissive=0
+      1 AVC avc:  denied  { mac_admin } for  pid=2175 comm="chcon" capability=33  scontext=system_u:system_r:tuned_t:s0 tcontext=system_u:system_r:tuned_t:s0 tclass=capability2 permissive=0
+TEST: ready
+● Booted image: ghcr.io/jlmjlmjlm14159/steamos-alternative:latest
+        Digest: sha256:d1d13f2cf58a16c929783a5e666e3e5f090eca6c11aa419985e505054cb70ac4 (amd64)
+       Version: 45.20261228 (2026-12-28T04:45:48Z)
+
+  Rollback image: ghcr.io/jlmjlmjlm14159/steamos-alternative:latest
+          Digest: sha256:d1d13f2cf58a16c929783a5e666e3e5f090eca6c11aa419985e505054cb70ac4 (amd64)
+         Version: 45.20261228 (2026-12-28T04:45:48Z)
+State: idle
+Deployments:
+● ostree-image-signed:docker://ghcr.io/jlmjlmjlm14159/steamos-alternative:latest
+                   Digest: sha256:d1d13f2cf58a16c929783a5e666e3e5f090eca6c11aa419985e505054cb70ac4
+                  Version: [1m45.20261228[0m (2026-12-30T20:51:14Z)
+
+  ostree-image-signed:docker://ghcr.io/jlmjlmjlm14159/steamos-alternative:latest
+                   Digest: sha256:d1d13f2cf58a16c929783a5e666e3e5f090eca6c11aa419985e505054cb70ac4
+                  Version: [1m45.20261228[0m (2026-12-30T20:51:14Z)
+Filesystem      Size  Used Avail Use% Mounted on
+composefs        44M   44M     0 100% /
+/dev/vdb3        78G   12G   63G  16% /var
+/dev/vdb2       2.0G  275M  1.6G  16% /boot
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+Dec 30 22:20:15 vivid systemd[1]: Starting plasmalogin.service - Plasma Login Manager...
+Dec 30 22:20:15 vivid systemd[1]: Started plasmalogin.service - Plasma Login Manager.
+Dec 30 22:20:15 vivid plasmalogin-helper[2319]: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+                                                Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+                                                If this causes problems, reconfigure your locale. See the locale(1) manual
+                                                for more information.
+Dec 30 22:20:15 vivid plasmalogin-helper[2319]: pam_unix(plasmalogin-greeter:session): session opened for user plasmalogin(uid=966) by (uid=0)
+Dec 30 22:20:16 vivid plasmalogin-helper[2319]: Starting Wayland user session: "/etc/plasmalogin/wayland-session" "/usr/bin/startplasma-login-wayland"
+[   71.522533] vivid plasmalogin-helper[3495]: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+                                               Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+[   71.522533] vivid plasmalogin-helper[3495]: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+                                               Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+                                               If this causes problems, reconfigure your locale. See the locale(1) manual
+                                               for more information.
+[   71.625937] vivid plasmalogin-helper[3495]: pam_kwallet5(plasmalogin:auth): pam_kwallet5: pam_sm_authenticate
+[   71.630674] vivid plasmalogin-helper[3495]: pam_kwallet5(plasmalogin:setcred): pam_kwallet5: pam_sm_setcred
+[   71.666722] vivid systemd-logind[1972]: New session '2' of user 'tester' with class 'user' and type 'wayland'.
+[   71.725817] vivid systemd-logind[1972]: New session '3' of user 'tester' with class 'manager' and type 'unspecified'.
+                                               If this causes problems, reconfigure your locale. See the locale(1) manual
+                                               for more information.
+[   71.957639] vivid plasmalogin-helper[3495]: pam_unix(plasmalogin:session): session opened for user tester(uid=1000) by tester(uid=0)
+[   71.959281] vivid plasmalogin-helper[3523]: pam_kwallet5: Couldn't create directory: /var/home/tester/.local because: 13-Permission denied
+[   71.957670] vivid plasmalogin-helper[3495]: pam_kwallet5(plasmalogin:session): pam_kwallet5: pam_sm_open_session
+[   71.962831] vivid plasmalogin-helper[3495]: pam_kwallet5(plasmalogin:session): pam_kwallet5: Couldn't create salt file
+[   71.959449] vivid plasmalogin-helper[3523]: pam_kwallet5: Couldn't open file: /var/home/tester/.local/share/kwalletd/kdewallet.salt because: 2-No such file or directory
+[   71.967472] vivid plasmalogin-helper[3495]: pam_kwallet5(plasmalogin:session): pam_kwallet5: Couldn't read salt file
+[   71.967502] vivid plasmalogin-helper[3495]: pam_kwallet5-kwalletd: Couldn't create or read the salt file
+[   71.962831] vivid plasmalogin-helper[3495]: pam_kwallet5(plasmalogin:session): pam_kwallet5: Couldn't create salt file
+[   71.964111] vivid plasmalogin-helper[3524]: pam_kwallet5: Failed to ensure /var/home/tester/.local/share/kwalletd/kdewallet.salt looks like a salt file
+[   71.967507] vivid plasmalogin-helper[3495]: pam_kwallet5(plasmalogin:session): pam_kwallet5: Fail into creating the hash
+[   71.976085] vivid plasmalogin-helper[3495]: Starting Wayland user session: "/etc/plasmalogin/wayland-session" "/usr/libexec/plasma-dbus-run-session-if-needed /usr/bin/plasma-bigscreen-wayland"
+[   71.967472] vivid plasmalogin-helper[3495]: pam_kwallet5(plasmalogin:session): pam_kwallet5: Couldn't read salt file
+[   71.967502] vivid plasmalogin-helper[3495]: pam_kwallet5-kwalletd: Couldn't create or read the salt file
+[   71.967507] vivid plasmalogin-helper[3495]: pam_kwallet5(plasmalogin:session): pam_kwallet5: Fail into creating the hash
+[   71.980469] vivid kwin_wayland[2847]: Failed to find a working output layer configuration: EACCESS
+[   71.980491] vivid kwin_wayland[2847]: Enabled layers:
+[   71.980524] vivid kwin_wayland[2847]: src KWin::RectF(0,0 1280x800) -> dst KWin::Rect(0,0 1280x800)
+[   71.992808] vivid dbus-broker-launch[3525]: Service file '/usr/share//dbus-1/services/org.kde.dolphin.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+[   71.993232] vivid dbus-broker-launch[3525]: Service file '/usr/share//dbus-1/services/org.kde.plasma.Notifications.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+[   71.996351] vivid plasmalogin-helper[3526]: Could not open stderr to "/var/home/tester/.local/share/plasmalogin/wayland-session.log"
+[   72.121779] vivid (udev-worker)[3541]: sr0: Process '/usr/sbin/pktsetup -i -d 11:0' failed with exit code 1.
+[   72.682639] vivid accounts-daemon[1969]: Unable to open /etc/tcb: No such file or directory
+[   73.194959] vivid systemd-logind[1972]: Existing logind session ID 3 used by new audit session, ignoring.
+[   73.222385] vivid systemd-logind[1972]: New session 'c2' of user 'root' with class 'background-light' and type 'unspecified'.
+[   73.194959] vivid systemd-logind[1972]: Existing logind session ID 3 used by new audit session, ignoring.
+[   73.225653] vivid wireplumber[3745]: spa.bluez5: BlueZ system service is not available
+[   73.255955] vivid kwin_wayland[3731]: KWIN environment variables: QList("KWIN_IM_SHOW_ALWAYS=1")
+[   73.288725] vivid pkexec[3742]: pam_systemd(polkit-1:session): Failed to check if /run/user/0/bus exists, ignoring: Permission denied
+[   74.095558] vivid kwin_wayland[3731]: XKB: [XKB-107] inet:442:58: unrecognized keysym "XF86ElectronicPrivacyScreenOn"
+[   74.095591] vivid kwin_wayland[3731]: XKB: [XKB-107] inet:443:58: unrecognized keysym "XF86ElectronicPrivacyScreenOff"
+[   74.095605] vivid kwin_wayland[3731]: XKB: [XKB-107] inet:444:58: unrecognized keysym "XF86ActionOnSelection"
+[   74.095613] vivid kwin_wayland[3731]: XKB: [XKB-107] inet:445:58: unrecognized keysym "XF86ContextualInsert"
+[   74.095622] vivid kwin_wayland[3731]: XKB: [XKB-107] inet:446:58: unrecognized keysym "XF86ContextualQuery"
+[   74.409899] vivid plasma-keyboard[3826]: qtvirtualkeyboard currently is not supported at client-side, use QT_IM_MODULES=qtvirtualkeyboard at compositor-side.
+[   75.423735] vivid console-menu[3837]: No object for name "@DEFAULT_SOURCE@"
+[   75.568094] vivid org_kde_powerdevil[3854]: [  3854] Watching for DPMS state changes unimplemented
+[   75.590845] vivid org_kde_powerdevil[3854]: [  3854][  0.465190] (ddca_get_display_refs         ) Called with include_invalid_displays=false
+[   75.667234] vivid systemd-logind[1972]: Session c2 logged out. Waiting for processes to exit.
+[   75.590850] vivid org_kde_powerdevil[3854]: [  3854][  0.465195] (ddca_get_display_refs         ) Returning DDCA_Display_Ref list:
+[   75.681643] vivid systemd-logind[1972]: Removed session c2.
+[   75.646660] vivid kded6[3744]: Failed to connect to Bolt manager DBus interface: 
+[   75.935588] vivid backlighthelper[4032]: no kernel backlight interface found
+[   76.078624] vivid org_kde_powerdevil[3854]: org.kde.powerdevil.chargethresholdhelper.getthreshold failed "Charge thresholds are not supported by the kernel for this hardware"
+[   76.078778] vivid org_kde_powerdevil[3854]: org.kde.powerdevil.backlighthelper.brightness failed -1
+[   76.276597] vivid org_kde_powerdevil[3854]: org.kde.powerdevil.chargethresholdhelper.getthreshold failed "Charge thresholds are not supported by the kernel for this hardware"
+[   76.386675] vivid cupsd[4094]: No limit for Set-Printer-Attributes defined in policy default - using CUPS-Add-Modify-Printers's policy.
+[   76.386771] vivid cupsd[4094]: No limit for Set-Printer-Attributes defined in policy authenticated - using CUPS-Add-Modify-Printers's policy.
+[   76.630939] vivid kded6[3744]: PendingCall Error: "Could not activate remote peer 'org.bluez': unit failed"
+[   76.645094] vivid kded6[3744]: No object for name "@DEFAULT_SOURCE@"
+[   77.055715] vivid systemd-logind[1972]: Session c1 logged out. Waiting for processes to exit.
+[   77.061220] vivid systemd-logind[1972]: Removed session c1.
+[   77.188855] vivid foreground_booster[3848]: Can't open dmem  "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/app-steam@autostart.service/dmem.low" !
+[   77.304561] vivid kactivitymanagerd[3337]: The Wayland connection broke. Did the Wayland compositor die?
+[   77.305416] vivid kactivitymanagerd[3337]: Attempting wayland reconnect
+[   77.324993] vivid systemd[2447]: plasma-kactivitymanagerd.service: Failed with result 'exit-code'.
+[   77.409605] vivid kactivitymanagerd[3836]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.ActivityManager'")
+[   77.413731] vivid xembedsniproxy[3855]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.xembedsniproxy'")
+[   77.416448] vivid polkit-kde-authentication-agent-1[3852]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Unable to open /proc/3852/root")
+[   77.416532] vivid gmenudbusmenuproxy[3850]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.gmenudbusmenuproxy'")
+[   77.417978] vivid org_kde_powerdevil[3854]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.org_kde_powerdevil'")
+[   77.426485] vivid kded6[3744]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   77.428202] vivid foreground_booster[3848]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for ''")
+[   77.428222] vivid xdg-desktop-portal-kde[4176]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   77.428412] vivid plasma-keyboard[3826]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   77.428505] vivid kdialog[4175]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   77.428711] vivid polkit-kde-authentication-agent-1[3852]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Unable to open /proc/3852/root")
+[   77.429731] vivid gmenudbusmenuproxy[3850]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.gmenudbusmenuproxy'")
+[   77.429732] vivid console-menu[3837]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   77.429916] vivid org_kde_powerdevil[3854]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   77.430396] vivid ksplashqml[3739]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   77.430977] vivid kdeconnectd[4056]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   77.431202] vivid kactivitymanagerd[3836]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.ActivityManager'")
+[   77.432208] vivid xembedsniproxy[3855]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.xembedsniproxy'")
+[   77.434155] vivid kaccess[3851]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   77.659447] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.662759] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.663186] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.663728] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.677966] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.770703] vivid plasmashell[3766]: file:///usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui/launcher/LauncherHome.qml:111:5: QML Connections: Detected function "onBlocklistChanged" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+[   77.776224] vivid plasmashell[3766]: file:///usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui/indicators/Clock.qml:63:5: QML Connections: Detected function "onLocaleChanged" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+[   77.808904] vivid plasmashell[3766]: file:///usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui/homeoverlay/MainColumn.qml:84:5: QML Connections: Detected function "onLocaleChanged" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+[   77.853074] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.853141] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.853174] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.853201] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.858433] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.865338] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.865535] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.865663] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.887573] vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+[   77.927913] vivid plasmashell[3766]: Activity added twice "3579e028-5f6c-4655-bca5-5747c337c2f5"
+[   77.934553] vivid plasmashell[3766]: QDBusConnection: couldn't handle call to VirtualKeyboardModeChanged, no slot matched
+[   77.934593] vivid plasmashell[3766]: QDBusConnection: couldn't handle call to VirtualKeyboardModeChanged, no slot matched
+[   77.934620] vivid plasmashell[3766]: Could not find slot Osd::VirtualKeyboardModeChanged
+[   78.060239] vivid plasmashell[3766]: Connecting to deprecated signal QDBusConnectionInterface::serviceOwnerChanged(QString,QString,QString)
+[   79.061163] vivid plasmashell[3766]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   79.365068] vivid plasmashell[3766]: No object for name "@DEFAULT_SOURCE@"
+[   86.008389] vivid accounts-daemon[1969]: Unable to open /etc/tcb: No such file or directory
+[   87.289578] vivid systemd-logind[1972]: Removed session 1.
+TEST: logged in
+/usr/bin/kwin_wayland_wrapper --xwayland
+/usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-1 --xwayland-fd 8 --xwayland-fd 9 --xwayland-display :0 --xwayland-initfd 11 --xwayland-init-display :1 --xwayland-xauthority /run/user/1000/xauth_enuZrG --xwayland
+/usr/bin/plasmashell --no-respawn
+/usr/bin/console-menu
+/usr/libexec/kf6/kioworker /usr/lib64/qt6/plugins/kf6/kio/tags.so tags  local:/run/user/1000/plasmashellAKVyDo.1.kioworker.socket
+/usr/libexec/kf6/kioworker /usr/lib64/qt6/plugins/kf6/kio/tags.so tags  local:/run/user/1000/plasmashellNznSAr.2.kioworker.socket
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+● console-menu.service - Side menu for Plasma Bigscreen
+     Loaded: loaded (/usr/lib/systemd/user/console-menu.service; disabled; preset: disabled)
+    Drop-In: /usr/lib/systemd/user/service.d
+             └─10-timeout-abort.conf
+     Active: active (running) since Wed 2026-12-30 22:21:12 GMT; 24s ago
+ Invocation: c3982aa5c884443893d70405fd920f63
+   Main PID: 3837 (console-menu)
+      Tasks: 16 (limit: 11588)
+     Memory: 72.4M (peak: 73.1M)
+        CPU: 649ms
+     CGroup: /user.slice/user-1000.slice/user@1000.service/session.slice/console-menu.service
+             └─3837 /usr/bin/console-menu
+
+Dec 30 22:21:12 vivid systemd[3503]: Started console-menu.service - Side menu for Plasma Bigscreen.
+Dec 30 22:21:13 vivid console-menu[3837]: On-screen keyboard: stays hidden
+Dec 30 22:21:13 vivid console-menu[3837]: Side menu started
+Dec 30 22:21:13 vivid console-menu[3837]: No object for name "@DEFAULT_SOURCE@"
+Dec 30 22:21:15 vivid console-menu[3837]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+Dec 30 22:21:11 vivid systemd[3503]: Starting plasma-plasmashell.service - KDE Plasma Workspace...
+Dec 30 22:21:12 vivid systemd[3503]: Started plasma-plasmashell.service - KDE Plasma Workspace.
+Dec 30 22:21:12 vivid systemd[3503]: Started console-menu.service - Side menu for Plasma Bigscreen.
+Dec 30 22:21:13 vivid console-menu[3837]: On-screen keyboard: stays hidden
+Dec 30 22:21:13 vivid console-menu[3837]: Side menu started
+Dec 30 22:21:13 vivid console-menu[3837]: No object for name "@DEFAULT_SOURCE@"
+Dec 30 22:21:15 vivid console-menu[3837]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: file:///usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui/launcher/LauncherHome.qml:111:5: QML Connections: Detected function "onBlocklistChanged" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+Dec 30 22:21:15 vivid plasmashell[3766]: file:///usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui/indicators/Clock.qml:63:5: QML Connections: Detected function "onLocaleChanged" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+Dec 30 22:21:15 vivid plasmashell[3766]: Executing "pkill -f xwaylandvideobridge"
+Dec 30 22:21:15 vivid plasmashell[3766]: file:///usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui/homeoverlay/MainColumn.qml:84:5: QML Connections: Detected function "onLocaleChanged" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Both point size and pixel size set. Using pixel size.
+Dec 30 22:21:15 vivid plasmashell[3766]: Activity added twice "3579e028-5f6c-4655-bca5-5747c337c2f5"
+Dec 30 22:21:15 vivid plasmashell[3766]: QDBusConnection: couldn't handle call to VirtualKeyboardModeChanged, no slot matched
+Dec 30 22:21:15 vivid plasmashell[3766]: QDBusConnection: couldn't handle call to VirtualKeyboardModeChanged, no slot matched
+Dec 30 22:21:15 vivid plasmashell[3766]: Could not find slot Osd::VirtualKeyboardModeChanged
+Dec 30 22:21:16 vivid plasmashell[3766]: Connecting to deprecated signal QDBusConnectionInterface::serviceOwnerChanged(QString,QString,QString)
+Dec 30 22:21:17 vivid plasmashell[3766]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+Dec 30 22:21:17 vivid plasmashell[3766]: No object for name "@DEFAULT_SOURCE@"
+Dec 30 22:21:17 vivid plasmashell[3766]: currency conversion table data obtained via network
+NAME="Vivid"
+ID=bazzite
+DEFAULT_HOSTNAME="vivid"
+vivid
+plasma-bigscreen-wayland.desktop
+total 16
+-rw-------. 1 root root   53 Dec 30 22:17 bootuuid.cfg
+-rw-------. 1 root root  173 Dec 30 22:18 custom.cfg
+-rw-------. 1 root root 3883 Dec 30 22:17 grub.cfg
+-rw-------. 1 root root 1024 Dec 30 22:20 grubenv
+# Vivid: skip the boot menu. Press Esc or hold Shift while the computer starts to see it.
+# Delete this file to always show the menu.
+set timeout_style=hidden
+set timeout=3
+title Vivid (ostree:1)
+version 1
+options root=UUID=38646bf3-45d6-4898-8d3d-eb411406c28f rootflags=subvol=/root rw boot=UUID=7191106f-c05b-4d92-bcb0-b8c1aa647793 quiet rhgb rootflags=compress=zstd:1 ostree=/ostree/boot.1/default/5ca57a3585c53f0917458e6e952b7cc8897bd8c0f23c9c197fbfcd151886c4f5/1 vconsole.keymap=gb
+linux /boot/ostree/default-5ca57a3585c53f0917458e6e952b7cc8897bd8c0f23c9c197fbfcd151886c4f5/vmlinuz-7.3.9-ogc1.1.fc45.x86_64
+initrd /boot/ostree/default-5ca57a3585c53f0917458e6e952b7cc8897bd8c0f23c9c197fbfcd151886c4f5/initramfs-7.3.9-ogc1.1.fc45.x86_64.img
+title Vivid (ostree:0)
+version 2
+options root=UUID=38646bf3-45d6-4898-8d3d-eb411406c28f rootflags=subvol=/root rw boot=UUID=7191106f-c05b-4d92-bcb0-b8c1aa647793 quiet rhgb rootflags=compress=zstd:1 ostree=/ostree/boot.1/default/5ca57a3585c53f0917458e6e952b7cc8897bd8c0f23c9c197fbfcd151886c4f5/0 vconsole.keymap=gb bluetooth.disable_ertm=1
+linux /boot/ostree/default-5ca57a3585c53f0917458e6e952b7cc8897bd8c0f23c9c197fbfcd151886c4f5/vmlinuz-7.3.9-ogc1.1.fc45.x86_64
+initrd /boot/ostree/default-5ca57a3585c53f0917458e6e952b7cc8897bd8c0f23c9c197fbfcd151886c4f5/initramfs-7.3.9-ogc1.1.fc45.x86_64.img
+[Desktops]
+Id_1=9ef51342-5f13-4fcd-afb4-1aacfefcf778
+Number=1
+Rows=1
+
+[Tiling][9ef51342-5f13-4fcd-afb4-1aacfefcf778][18ed8d9d-b8cd-4e21-9697-9072a0d7ff9b]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Wayland]
+VirtualKeyboardMode=0
+
+[Xwayland]
+Scale=1
+TEST: checked
+TEST: apps page
