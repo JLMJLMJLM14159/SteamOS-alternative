@@ -1,0 +1,38 @@
+[General]
+count=3
+rules=welcome,messages,installer
+
+[welcome]
+Description=The welcome page stays behind everything else
+below=true
+belowrule=2
+maximizehoriz=true
+maximizehorizrule=2
+maximizevert=true
+maximizevertrule=2
+noborder=true
+noborderrule=2
+wmclass=vivid-welcome
+wmclassmatch=2
+
+[messages]
+Description=Small messages keep their size
+maximizehoriz=false
+maximizehorizrule=2
+maximizevert=false
+maximizevertrule=2
+noborder=false
+noborderrule=2
+wmclass=yad
+wmclassmatch=2
+
+[installer]
+Description=The installer fills the screen
+maximizehoriz=true
+maximizehorizrule=2
+maximizevert=true
+maximizevertrule=2
+noborder=true
+noborderrule=2
+types=1
+wmclassmatch=0

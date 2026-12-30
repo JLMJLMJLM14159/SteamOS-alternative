@@ -19,6 +19,13 @@ if [ -z "$user" ]; then echo "TEST: failed to log in"; journalctl -b --no-pager 
     run systemctl --user status console-menu.service --no-pager | head -n 30
     run journalctl --user -b --no-pager -u console-menu -u plasma-plasmashell | tail -n 60
 fi
+grep -E '^(NAME|ID|DEFAULT_HOSTNAME)=' /etc/os-release; hostname
+ls /usr/share/wayland-sessions; ls -l /boot/grub2; cat /boot/grub2/custom.cfg; cat /boot/loader/entries/*.conf
+[ -n "$user" ] && cat /home/tester/.config/kwinrc
 echo "TEST: checked"
+sleep 12
+[ -n "$user" ] && run busctl --user call org.consolesession.Menu /Menu org.consolesession.Menu Open s apps
+sleep 4
+echo "TEST: apps page"
 sleep 40
 poweroff

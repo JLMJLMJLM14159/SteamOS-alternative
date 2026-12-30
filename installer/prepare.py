@@ -7,9 +7,11 @@ Stops if Bazzite's files aren't what we expect, so a half-changed installer is n
 """
 import pathlib
 import re
+import shutil
 import sys
 
 root = pathlib.Path(sys.argv[1])
+here = pathlib.Path(__file__).resolve().parent
 
 
 def change(name, *edits):
@@ -36,11 +38,40 @@ hook.write_text(text)
 (root / "kde_flatpaks/flatpaks").write_text("")
 change("build.sh", ("xargs -r flatpak install", "mkdir -p /var/lib/flatpak\nxargs -r flatpak install"))
 
-change("iso.yaml", ("Bazzite-Live", "Console-Live"), ("Launch Bazzite Installer", "Start the installer"))
-change("system_files/shared/usr/bin/on_gui_login.sh",
-       ("Welcome to the Live ISO for Bazzite\\\\!", "Welcome\\\\!"),
-       ('install_button="Install Bazzite"', 'install_button="Install"'))
+# Its name and look
+change("iso.yaml", ("Bazzite-Live", "Vivid-Live"), ("Launch Bazzite Installer", "Install Vivid"))
+change("system_files/shared/usr/bin/bootloader_restore", ("Bazzite", "Vivid"))
+change("system_files/shared/usr/share/applications/bazzite_bootloader_restoring_tool.desktop", ("Bazzite", "Vivid"))
+change("titanoboa_hook_postrootfs.sh", ('echo "Bazzite release', 'echo "Vivid release'))
+overrides = root / "system_files/overrides"
+vivid = here.parent / "image/vivid"
+icons = overrides / "usr/share/icons/hicolor"
+for icon in icons.glob("*/apps/org.fedoraproject.AnacondaInstaller.svg"):
+    shutil.copy(vivid / "vivid.svg", icon)
+(icons / "scalable/places").mkdir(parents=True, exist_ok=True)
+shutil.copy(vivid / "vivid.svg", icons / "scalable/places/vivid.svg")
+shutil.copy(vivid / "vivid.png", overrides / "usr/share/cockpit/branding/fedora/logo.png")
+shutil.copy(vivid / "watermark.png", root / "watermark.png")
 
-# Bazzite's own welcome window and announcements cover the installer's welcome box.
+# Our welcome page instead of a desktop. Bazzite's own checks (old BIOS mode, too little memory, another Linux on the
+# computer) still run before it.
+shutil.copytree(here / "files", overrides, dirs_exist_ok=True)
+change("system_files/shared/usr/bin/on_gui_login.sh",
+       ("conky -c /usr/share/conky/conky.conf &\n", ""),
+       ("\n    welcome_dialog\nfi", "\n    exec /usr/bin/vivid-welcome\nfi"),
+       ("Bazzite", "Vivid"))
+(root / "system_files/shared/etc/skel/.config/autostart/on_gui_login.desktop").unlink()
+
+with (root / "titanoboa_hook_preinitramfs.sh").open("a") as file:
+    file.write("\n# The start-up logo is packed in the next step.\n"
+               "test -f /usr/share/plymouth/themes/spinner/watermark.png\n"
+               "cp /src/watermark.png /usr/share/plymouth/themes/spinner/watermark.png\n")
 with hook.open("a") as file:
-    file.write("\nrm -f /etc/skel/.config/autostart/bazzite-portal.desktop /etc/xdg/autostart/bazzite-announcement.desktop\n")
+    file.write(r"""
+dnf install -qy python3-gobject gtk3
+python3 -c 'import gi; gi.require_version("Gtk", "3.0"); gi.require_version("GdkPixbuf", "2.0")'
+sed -i 's/^\(PRETTY_\)\?NAME=.*/\1NAME="Vivid"/' /usr/lib/os-release
+rm -f /etc/skel/.config/autostart/bazzite-portal.desktop /etc/xdg/autostart/bazzite-announcement.desktop
+# Our page is started in the desktop program's place, so that has to exist.
+grep -q '^BusName=org.kde.plasmashell' /usr/lib/systemd/user/plasma-plasmashell.service
+""")

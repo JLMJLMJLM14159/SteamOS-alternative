@@ -29,7 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=console-installer.iso" --jq '[.artifacts[]|select(.expired|not)]|sort_by(.created_at)|last|.workflow_run.id // empty')
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=vivid-installer.iso" --jq '[.artifacts[]|select(.expired|not)]|sort_by(.created_at)|last|.workflow_run.id // empty')
           echo "run=$run" | tee -a "$GITHUB_OUTPUT"
   test:
     needs: find
@@ -53,7 +53,7 @@ jobs:
           df -h /; ls -l /dev/kvm
       - uses: actions/download-artifact@v8
         with:
-          name: console-installer.iso
+          name: vivid-installer.iso
           run-id: ${{ needs.find.outputs.run }}
           github-token: ${{ github.token }}
           path: iso

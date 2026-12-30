@@ -4,7 +4,7 @@ name: Build installer
 on:
   push:
     branches: [main]
-    paths: [installer/prepare.py, .github/workflows/iso.yml]
+    paths: [installer/prepare.py, installer/files/**, .github/workflows/iso.yml]
   workflow_dispatch:
 
 concurrency:
@@ -61,14 +61,14 @@ jobs:
         uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
         with:
           image-ref: localhost/live:latest
-          iso-dest: /work/iso/console-installer.iso
+          iso-dest: /work/iso/vivid-installer.iso
       - name: Checksum
         run: |
-          cd /work/iso && ls -lh && sha256sum console-installer.iso | tee -a "$GITHUB_STEP_SUMMARY"
+          cd /work/iso && ls -lh && sha256sum vivid-installer.iso | tee -a "$GITHUB_STEP_SUMMARY"
           sudo podman rmi -af >/dev/null
       - name: Upload the ISO
         uses: actions/upload-artifact@v7
         with:
-          path: /work/iso/console-installer.iso
+          path: /work/iso/vivid-installer.iso
           archive: false
           retention-days: 90

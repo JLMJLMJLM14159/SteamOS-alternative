@@ -140,7 +140,7 @@ if part == "tour":
     machine.picture("01-welcome")
     time.sleep(15)
     machine.picture("02-welcome")
-    machine.click(461, 492)  # Install
+    machine.press("ret")  # Install Vivid is already selected
     for number in range(3, 8):
         time.sleep(15)
         machine.picture(f"{number:02}-installer")
@@ -172,6 +172,8 @@ machine.wait("checked", 120)
 machine.press("meta_l")
 time.sleep(4)
 machine.picture("side-menu")
+machine.wait("apps page", 90)
+machine.picture("apps")
 machine.stop()
 machine.show()
 print("PASSED: installed, started and logged in.")

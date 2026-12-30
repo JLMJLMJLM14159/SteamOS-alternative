@@ -1,0 +1,99 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""The installer stick's full-screen first page. It only opens other programs; it never touches a drive itself."""
+import subprocess
+import sys
+
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk  # noqa: E402
+
+LOGO = "/usr/share/icons/hicolor/scalable/places/vivid.svg"
+STYLE = b"""
+window { background: #1b1f25; color: #eef2f6; font-family: "Noto Sans"; }
+.title { font-size: 34px; font-weight: bold; }
+.text { font-size: 18px; color: #aab4bf; }
+button { background: #2a3038; color: #eef2f6; border: 2px solid #2a3038; border-radius: 10px;
+         box-shadow: none; text-shadow: none; padding: 14px 26px; font-size: 18px; }
+button.main { background: #2a86b8; border-color: #2a86b8; font-weight: bold; }
+button:focus, button:hover { border-color: #7cc4f0; outline: none; }
+button:disabled { background: #14171c; border-color: #14171c; color: #6c7681; }
+"""
+
+
+def label(text, style):
+    widget = Gtk.Label(label=text, wrap=True, max_width_chars=58, justify=Gtk.Justification.CENTER)
+    widget.get_style_context().add_class(style)
+    return widget
+
+
+class Welcome(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Welcome", decorated=False)
+        self.running = None
+        self.buttons = []
+        self.message = label("", "text")
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        try:
+            page.add(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(LOGO, 150, 150)))
+        except GLib.Error as error:
+            print(error, file=sys.stderr)
+        page.add(label("Welcome to Vivid", "title"))
+        page.add(label("Install Vivid on a drive you choose. Nothing on this computer changes until you "
+                       "confirm on the installer's last page.", "text"))
+        main = Gtk.Box(spacing=14, halign=Gtk.Align.CENTER, margin_top=14)
+        main.add(self.button("Install Vivid", lambda: self.open(["liveinst"], "Opening the installer. This can take a minute…"), "main"))
+        page.add(main)
+        rest = Gtk.Box(spacing=14, halign=Gtk.Align.CENTER)
+        rest.add(self.button("Repair start-up", lambda: self.open(["bootloader_restore"], "Fixes a Vivid that's already installed but won't start.")))
+        rest.add(self.button("Restart", lambda: subprocess.Popen(["systemctl", "reboot"])))
+        rest.add(self.button("Turn off", lambda: subprocess.Popen(["systemctl", "poweroff"])))
+        page.add(rest)
+        page.add(self.message)
+        self.add(page)
+        self.connect("delete-event", lambda *_: True)  # there's nothing behind this page
+        self.connect("key-press-event", self.key)
+        self.buttons[0].grab_focus()
+
+    def button(self, text, action, style=None):
+        button = Gtk.Button(label=text)
+        if style:
+            button.get_style_context().add_class(style)
+        button.connect("clicked", lambda _: action())
+        self.buttons.append(button)
+        return button
+
+    def open(self, command, text):
+        self.message.set_text(text)
+        try:
+            self.running = subprocess.Popen(command)
+        except OSError as error:
+            self.message.set_text(f"Couldn't open it: {error}")
+            return
+        for button in self.buttons[:2]:
+            button.set_sensitive(False)
+        GLib.timeout_add(500, self.wait)
+
+    def wait(self):
+        if self.running.poll() is None:
+            return True
+        self.message.set_text("" if self.running.returncode == 0 else "That closed before it finished. You can try again.")
+        for button in self.buttons:
+            button.set_sensitive(True)
+        self.buttons[0].grab_focus()
+        return False
+
+    def key(self, _, event):
+        return event.keyval == Gdk.KEY_Escape
+
+
+GLib.set_prgname("vivid-welcome")
+provider = Gtk.CssProvider()
+provider.load_from_data(STYLE)
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+window = Welcome()
+window.maximize()
+window.show_all()
+Gtk.main()
