@@ -40,3 +40,7 @@ change("iso.yaml", ("Bazzite-Live", "Console-Live"), ("Launch Bazzite Installer"
 change("system_files/shared/usr/bin/on_gui_login.sh",
        ("Welcome to the Live ISO for Bazzite\\\\!", "Welcome\\\\!"),
        ('install_button="Install Bazzite"', 'install_button="Install"'))
+
+# Bazzite's own welcome window and announcements cover the installer's welcome box.
+with hook.open("a") as file:
+    file.write("\nrm -f /etc/skel/.config/autostart/bazzite-portal.desktop /etc/xdg/autostart/bazzite-announcement.desktop\n")

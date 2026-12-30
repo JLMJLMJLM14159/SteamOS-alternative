@@ -47,6 +47,7 @@ RUN set -eu; \
     python3 -I /tmp/bigscreen-patch/apply.py /usr/share/plasma/plasmoids/org.kde.bigscreen.homescreen/contents/ui; \
     sh /tmp/theme/install.sh /usr/lib64/qt6/qml; \
     rm -r /tmp/bigscreen-patch /tmp/theme; \
+    rm -f /etc/skel/.config/autostart/bazzite-portal.desktop; \
     session=$(basename "$(ls /usr/share/wayland-sessions/*bigscreen*.desktop | head -n1)"); test -n "$session"; \
     login=/usr/lib/plasmalogin/defaults.conf; grep -qx '\[Greeter\]' "$login"; \
     sed -i -e '/^PreselectedSession=/d' -e "s/^\[Greeter\]\$/&\nPreselectedSession=$session/" "$login"; \
