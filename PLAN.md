@@ -9,7 +9,7 @@ Status: built, and tested in the cloud. Next is the first laptop test: [Stage 0]
 | `library/` | Makes Apps entries for Steam games and Minecraft packs |
 | `screenshot/` | Screenshot app |
 | `settings/` | Our eight pages in Settings: Notifications, Sleep & Lock, Night Light, Startup Apps, Side Menu, Storage, Updates & About, More Settings |
-| `bigscreen-patch/` | Makes Bigscreen's Home button open our menu instead of its own |
+| `bigscreen-patch/` | Makes Bigscreen's Home button open our menu instead of its own, and the scroll wheel work on the home screen |
 | `theme/` | Our login, lock, power and loading screens, and the colours for everything else |
 | `log/` | Saves a log when the menu crashes or freezes |
 | `image/` | The Vivid system, built by GitHub: `vivid/` is the name, logos and boot menu, `session/` the window bars |

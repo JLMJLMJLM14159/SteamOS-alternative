@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Make Bigscreen hand the Home button to our side menu.
+"""Make Bigscreen hand the Home button to our side menu, and make the scroll wheel work on its home screen.
 
 Usage: apply.py FOLDER   (the homescreen package's contents/ui folder)
 
@@ -31,6 +31,15 @@ HELPER = """
 """
 
 
+SCROLL = """    // console-session: scrolling moves between rows
+    HomeScroll {
+        anchors.fill: parent
+        rows: launcher
+    }
+
+"""
+
+
 def instead(indent, call):
     return f"{indent}{call};\n{indent}return;\n"
 
@@ -47,6 +56,9 @@ CHANGES = {
         ("        function onOpenHomeOverlayRequested() {\n", "", instead(IN_CONNECTION, "root.openSideMenu()")),
         ("        id: homeOverlayWindow\n", "", "        openSideMenu: () => root.openSideMenu()\n"),
     ],
+    "HomeScreen.qml": [
+        ("    LauncherMenu {\n        id: launcher\n", SCROLL, ""),
+    ],
     "homeoverlay/HomeOverlayWindow.qml": [
         ("    id: window\n", "", "    property var openSideMenu: () => {}\n"),
         ("        function onToggleHomeOverlay() {\n", "", instead(IN_CONNECTION, "window.openSideMenu()")),
@@ -58,13 +70,14 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     folder = Path(sys.argv[1])
-    message = Path(__file__).with_name("SideMenuProblem.qml")
-    if not message.is_file():
-        sys.exit(f"{message} is missing; nothing done")
+    added = [Path(__file__).with_name(name) for name in ("SideMenuProblem.qml", "HomeScroll.qml")]
+    for file in added:
+        if not file.is_file():
+            sys.exit(f"{file} is missing; nothing done")
     results = {}
     for name, edits in CHANGES.items():
         text = (folder / name).read_text("utf-8")
-        if "openSideMenu" in text:
+        if "openSideMenu" in text or "HomeScroll" in text:
             sys.exit(f"{name} is already changed; nothing done")
         for line, before, after in edits:
             found = re.findall(line, text) if isinstance(line, re.Pattern) else [line] * text.count(line)
@@ -74,7 +87,8 @@ def main():
         results[name] = text
     for name, text in results.items():
         (folder / name).write_text(text, "utf-8")
-    shutil.copy(message, folder / message.name)
+    for file in added:
+        shutil.copy(file, folder / file.name)
     print("Bigscreen now uses the side menu.")
 
 
