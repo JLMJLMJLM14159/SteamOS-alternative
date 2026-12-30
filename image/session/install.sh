@@ -14,3 +14,8 @@ kwin org.kde.kdecoration2 ButtonsOnRight X
 kwin Windows TitlebarDoubleClickCommand Nothing
 # Middle and right clicks on the bar would lower the window or offer to minimise it.
 for state in Active Inactive; do for button in 2 3; do kwin MouseBindings "Command${state}Titlebar$button" Nothing; done; done
+
+# Apps stay full size, even when their own title bar has a button to shrink them
+for file in metadata.json contents/code/main.js; do
+    install -Dm644 "$here/full-size/$file" "/usr/share/kwin-wayland/scripts/vivid-full-size/$file"
+done

@@ -53,11 +53,17 @@ end = time.time() + 900
 number = 0
 while machine.poll() is None and time.time() < end:
     # Often at first, to catch the start-up logo
-    ask("screendump", filename=str(work / "shot.ppm"))
+    try:
+        ask("screendump", filename=str(work / "shot.ppm"))
+    except OSError:  # it has just turned itself off
+        break
     subprocess.run(["convert", work / "shot.ppm", work / f"{number:03}.png"], check=False)
     number += 1
     time.sleep(2 if number < 40 else 8)
-machine.poll() is None and machine.kill()
+try:
+    machine.wait(20)
+except subprocess.TimeoutExpired:
+    machine.kill()
 text = log.read_text(errors="replace") if log.exists() else ""
 print(text[-15000:])
 started = text.count("TEST: started")
