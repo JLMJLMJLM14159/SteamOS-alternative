@@ -1,0 +1,216 @@
+# Console session: design and staged plan
+
+Status: waiting for approval. Nothing has been built or installed.
+
+## Goal
+
+One session, for one person, where fullscreen games (mainly modded Minecraft, plus Steam)
+and desktop apps such as Discord stay running together. A button switches between them.
+Nothing closes.
+
+**Must do**
+- Work with controller, mouse and keyboard, or touch
+- Show Steam games, non-Steam games and Minecraft packs in one library
+- Offer FPS limit, performance overlay, scaling, volume, brightness, Wi-Fi, Bluetooth and power
+- Sleep and resume, and work offline
+
+**Won't do**
+- Draw Discord on top of the game (you chose instant switching)
+- Support other people's machines
+- Copy Steam's interface
+- Touch the laptop's internal drive
+
+## Approach
+
+**Picked:** Plasma Bigscreen on Bazzite's KDE desktop version, plus small add-ons.
+
+- **Plain KDE** is simpler but less console-like. It is the fallback.
+- **OpenGamepadUI** has more gaming features, but its full session is built around gamescope,
+  which is risky on Iris Xe.
+
+**Why Bazzite's KDE desktop version:** its docs list Intel support, Steam is included, and system
+changes can be rolled back. The `deck` version is ruled out because its docs say non-Arc Intel GPUs
+will not boot Gaming Mode.
+
+## What Bigscreen already does
+
+Read from its source code, not yet tested on hardware:
+
+| Need | What exists |
+|---|---|
+| Switch apps during a game | The controller's **Home/Guide button** opens an overlay with running apps, even while a game uses the controller |
+| Switch to a normal desktop | A "swap" command changes the interface without ending the session |
+| Game library | Any app shortcut marked `Game` appears in a Games row |
+| Controller navigation | Built in, and it turns itself off when another program uses the controller |
+
+So we need to build three small things: a library script, a gaming quick menu, and possibly a
+controller helper.
+
+## Where Steam Input fits
+
+- **In games:** use Steam Input for remapping, gyro and per-game layouts. Minecraft can use it too if
+  the pack is launched through Steam.
+- **Home screen, desktop and switching:** use Bigscreen, so these still work when Steam is closed.
+- Only one of them should control the desktop at a time, or one press may count twice.
+
+## Cloud test results (30 December 2026)
+
+Real Bigscreen 6.7.5 on Ubuntu 26.10 with a virtual screen, a small game (Luanti) and a file manager.
+Not tested: Bazzite, Steam, Minecraft, Discord, a physical controller, sleep or performance.
+
+- App shortcuts marked `Game` appeared in the Games row.
+- The controller service's Home signal opened the menu over the running game.
+- 19 of 20 app switches worked. The first failed because the menu was already open from a cancelled run.
+- Both apps kept running through every switch and a swap to the normal desktop.
+- **Use Bigscreen 6.8 or newer.** In 6.7, the menu has no way to take the controller back from a game, so
+  it could open but not respond. The 6.8 source adds this.
+
+## Main risks
+
+1. **Steam may disable home-screen navigation.** Bigscreen ignores the controller whenever another
+   program has it open. Steam may keep it open all the time.
+   *Likely fix:* a helper that decides based on which window is in front. Bigscreen has a setting
+   it can use.
+2. **Steam may also react to the Home button.**
+   *Likely fix:* turn that off in Steam, or use another button.
+3. **The game may see button presses meant for the overlay.**
+   *Likely fix:* InputPlumber, which can sit between the controller and everything else.
+4. **Bigscreen updates may clash with Bazzite updates**, because it is added on top of the system.
+   *Fix:* roll back, or remove the package.
+
+## Stages
+
+### Stage 0: Safe test system
+
+**You need:** a USB stick for the installer, an external USB 3 SSD (64 GB minimum, 256 GB or more
+is better), a controller, and a backup of anything important. The SSD will be erased.
+
+1. Download Bazzite's KDE desktop version for Intel and check its checksum.
+2. Make the internal drive unavailable: disable it in the BIOS, or remove it.
+   **If neither is possible, stop. We find another safe method before installing.**
+3. Start the installer. Before choosing a drive, run this read-only check:
+
+   ```bash
+   lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS
+   ```
+
+   Only the installer stick and external SSD should be listed. If the internal drive appears, stop.
+4. Install to the external SSD, then turn the internal drive back on.
+5. Choose the SSD from the laptop's boot menu when you want to use it.
+
+**Passes when:** Bazzite starts from the SSD, and Mint still starts normally without it.
+
+**Undo:** unplug the SSD. If you disabled Secure Boot or changed the boot order, change it back.
+
+### Optional: virtual machine rehearsal
+
+Follow `VM-TEST.md` to practise the install and see Bigscreen without touching any real drive.
+
+### Stage 1: Test the riskiest part (no code)
+
+First check that the package exists. This changes nothing:
+
+```bash
+rpm-ostree search plasma-bigscreen
+```
+
+Then add it. This creates a new version of the system, used after a restart, and keeps the old one:
+
+```bash
+rpm-ostree install plasma-bigscreen
+```
+
+**Undo**, then restart:
+
+```bash
+rpm-ostree uninstall plasma-bigscreen
+```
+
+If the system won't start properly, pick the previous version from the boot menu.
+
+After restarting, check that this says 6.8 or newer. If not, stop and tell me:
+
+```bash
+rpm -q plasma-bigscreen
+```
+
+Choose Bigscreen at the login screen, then test the Home button with:
+
+| Test | Running |
+|---|---|
+| A | Minecraft and Discord, Steam closed |
+| B | The same, with Steam open in the background |
+| C | A Steam game and Discord |
+
+If B or C fails, try Steam's own settings before building anything: turn off its desktop controller
+layout, and stop the Home button from focusing Steam. Then repeat the test.
+
+If that isn't enough, or you don't want Steam handling controllers at all, close Steam fully and start
+it with its controller support off:
+
+```bash
+steam -nojoy
+```
+
+This lasts until Steam is closed. Also turn Steam Input off for each game. If the tests pass, make it
+permanent with a personal copy of Steam's app shortcut (and its autostart entry, if used) that includes
+`-nojoy`. **Undo:** delete those copies.
+
+**Passes when**, in all three:
+- 20 out of 20 switches to Discord and back work
+- the game and voice call keep running
+- the home screen can still be navigated by controller
+- the game does not react to presses made in the overlay
+
+**Then we decide:** all pass, skip Stage 2. Some fail, do Stage 2. If Bigscreen itself is unstable,
+move the later stages to plain KDE.
+
+### Stage 2: Controller helper (only if needed)
+
+I build a small background program for whichever risks Stage 1 confirms.
+
+**Passes when:** every Stage 1 test passes, including after unplugging and reconnecting the controller.
+
+**Undo:** one command stops and removes it. It lives in your home folder, not the system.
+
+### Stage 3: One library
+
+I build a script that finds installed Steam games and Minecraft packs, then creates shortcuts for them.
+Modrinth and Prism both support launching a pack directly.
+
+**Passes when:** one Steam game, one non-Steam game and one modded pack start from the Games row, and
+running the script twice creates no duplicates.
+
+**Undo:** a remove option deletes only shortcuts the script made. It can also preview changes first.
+
+### Stage 4: Gaming quick menu
+
+First, we test FPS limits and scaling on one Steam game and one Minecraft pack, because gamescope can
+clash with Steam's overlay and controller input. Then I build a controller-friendly menu with the
+controls that work.
+
+**Passes when:** each control visibly works, and turning everything off returns the game to normal.
+Controls your hardware lacks are hidden.
+
+**Undo:** remove the menu. Per-game settings are stored separately and can be reset.
+
+### Stage 5: Everyday use
+
+Add automatic login and Discord at startup, if you want them.
+
+**Passes when:**
+- the game and Discord survive 5 out of 5 sleep/resume cycles
+- a Minecraft pack and an offline-capable Steam game start with Wi-Fi off
+- FPS in the same Minecraft scene is within 5% of the normal KDE desktop
+- one full evening passes without needing a terminal
+
+### Later: handheld
+
+On a Deck or Legion Go S, repeat Stage 1, then test built-in controls, power limits and sleep.
+
+## Still unconfirmed
+
+- That the current Bazzite version offers a working Bigscreen package. Users report it installs;
+  Stage 1 checks this first.
+- Whether your laptop can disable its internal drive.
+- How Steam's Home button setting behaves in Bigscreen.
