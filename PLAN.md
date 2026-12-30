@@ -13,7 +13,7 @@ Status: built, and tested in the cloud. Next is the first laptop test: [Stage 0]
 | `theme/` | Our login, lock, power and loading screens, and the colours for everything else |
 | `log/` | Saves a log when the menu crashes or freezes |
 | `image/` | The Vivid system, built by GitHub: `vivid/` is the name, logos and boot menu, `session/` the window bars |
-| `installer/` | The installer USB stick, and its automatic test |
+| `installer/` | The installer USB stick. GitHub no longer builds it, because updates don't need it. To build one again, bring back `.github/workflows/iso.yml` from the history |
 
 ## Goal
 
