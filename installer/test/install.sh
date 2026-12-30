@@ -11,6 +11,7 @@ lsblk -o NAME,SIZE,SERIAL,FSTYPE
 target=$(lsblk -dnro NAME,SERIAL | awk '$2=="target"{print $1}')
 [ -n "$target" ] || { echo "TEST: failed, no target drive"; poweroff; }
 {
+    # xconfig: in text mode the installer turns the login page off; the real installer doesn't.
     # Secure Boot isn't on here, and its two steps wait for a person.
     grep -v 'post-scripts/secureboot-' /usr/share/anaconda/interactive-defaults.ks
     cat <<KS
@@ -21,6 +22,7 @@ ignoredisk --only-use=$target
 clearpart --all --initlabel --drives=$target
 autopart --type=btrfs
 rootpw --lock
+xconfig --startxonboot
 user --name=tester --password=tester --plaintext --groups=wheel
 KS
 } >/tmp/test.ks

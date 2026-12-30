@@ -1,0 +1,18 @@
+[Unit]
+Description=Correct the security labels of the home folders
+# The installer leaves these wrong too. Runs once, in the background, because large game folders can take a while.
+ConditionSecurity=selinux
+ConditionPathExists=!/var/lib/vivid/home-labels-done
+RequiresMountsFor=/var/home /var/lib
+After=graphical.target
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/usr/sbin/restorecon -Ri /var/home
+ExecStart=/usr/bin/mkdir -p /var/lib/vivid
+ExecStart=/usr/bin/touch /var/lib/vivid/home-labels-done
+
+[Install]
+WantedBy=graphical.target
