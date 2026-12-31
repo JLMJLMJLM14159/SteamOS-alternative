@@ -19,6 +19,10 @@
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QIcon>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QKeyEvent>
 #include <QStandardPaths>
 #include <QWindow>
@@ -52,6 +56,18 @@ Menu::Menu(Apps *apps, Notifications *notifications, Sound *sound, System *syste
     connect(&m_backgroundTimer, &QTimer::timeout, apps, &Apps::refreshBackground);
     connect(&m_librarySync, &QProcess::finished, this, &Menu::loadApps);
     connect(KSycoca::self(), &KSycoca::databaseChanged, this, &Menu::loadApps);
+    m_openAppsTimer.setSingleShot(true);
+    m_openAppsTimer.setInterval(50);
+    connect(&m_openAppsTimer, &QTimer::timeout, this, [this] {
+        if (const QString now = OpenApps(); now != m_openApps) {
+            m_openApps = now;
+            Q_EMIT OpenAppsChanged(now);
+        }
+    });
+    const auto later = [this] { m_openAppsTimer.start(); };
+    connect(m_apps->open(), &QAbstractItemModel::rowsInserted, this, later);
+    connect(m_apps->open(), &QAbstractItemModel::rowsRemoved, this, later);
+    connect(m_apps->open(), &QAbstractItemModel::dataChanged, this, later);
     connect(m_catalog, &Catalog::favouritesEdited, this, [this] { Q_EMIT FavouritesChanged(m_catalog->favouriteKeys()); });
 }
 
@@ -166,6 +182,7 @@ void Menu::show(const QString &page)
         m_system->setActive(true);
         m_gamepad.takeOver();
         m_visible = true;
+        m_firstPage = page;
         qInfo() << "Opened" << page << "over" << m_apps->currentKey();
         setPage(page);
         Q_EMIT visibleChanged();
@@ -270,6 +287,18 @@ void Menu::SetFavourite(const QString &app, bool on)
     if (!app.isEmpty() && m_catalog->isFavourite(app) != on) {
         m_catalog->toggleFavourite(app);
     }
+}
+
+QString Menu::OpenApps() const
+{
+    QJsonArray list;
+    for (const AppEntry &app : m_apps->open()->entries()) {
+        // An app without its own shortcut only has a picture, which can't be sent as a name.
+        const QString icon = app.icon.typeId() == QMetaType::QString ? app.icon.toString() : app.icon.value<QIcon>().name();
+        list << QJsonObject{{u"key"_s, app.key}, {u"name"_s, app.name}, {u"attention"_s, app.attention},
+                            {u"icon"_s, icon.isEmpty() ? u"application-x-executable"_s : icon}};
+    }
+    return QString::fromUtf8(QJsonDocument(list).toJson(QJsonDocument::Compact));
 }
 
 void Menu::loadApps()

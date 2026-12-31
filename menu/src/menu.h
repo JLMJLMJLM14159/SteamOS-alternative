@@ -7,6 +7,7 @@
 #include <QElapsedTimer>
 #include <QObject>
 #include <QProcess>
+#include <QTimer>
 
 class Apps;
 class Catalog;
@@ -23,6 +24,7 @@ class Menu : public QObject
     Q_CLASSINFO("D-Bus Interface", "org.consolesession.Menu")
     Q_PROPERTY(bool visible READ isVisible NOTIFY visibleChanged)
     Q_PROPERTY(QString page READ page WRITE setPage NOTIFY pageChanged)
+    Q_PROPERTY(QString firstPage READ firstPage NOTIFY visibleChanged)
 public:
     Menu(Apps *apps, Notifications *notifications, Sound *sound, System *system, Catalog *catalog, Keyboards *keyboards, QObject *parent = nullptr);
     ~Menu() override;
@@ -32,6 +34,7 @@ public:
     bool isVisible() const { return m_visible; }
     QString page() const { return m_page; }
     void setPage(const QString &page);
+    QString firstPage() const { return m_firstPage; } // the one it opened on, so Back can close it again
 
     static void restoreShortcuts();
 
@@ -54,11 +57,14 @@ public Q_SLOTS:
     Q_SCRIPTABLE bool SetNotificationSetting(const QString &name, bool on);
     Q_SCRIPTABLE QStringList Favourites() const; // the home screen shows the same ones
     Q_SCRIPTABLE void SetFavourite(const QString &app, bool on);
+    Q_SCRIPTABLE QString OpenApps() const; // for the home screen's "Open now" row
+    Q_SCRIPTABLE void SwitchTo(const QString &key) { openApp(key); }
 
 Q_SIGNALS:
     void visibleChanged();
     void pageChanged();
     Q_SCRIPTABLE void FavouritesChanged(const QStringList &apps);
+    Q_SCRIPTABLE void OpenAppsChanged(const QString &apps);
 
 private:
     void show(const QString &page);
@@ -78,5 +84,8 @@ private:
     QElapsedTimer m_lastHome;
     QWindow *m_window = nullptr;
     QString m_page = QStringLiteral("menu");
+    QString m_firstPage;
+    QString m_openApps;
+    QTimer m_openAppsTimer;
     bool m_visible = false;
 };

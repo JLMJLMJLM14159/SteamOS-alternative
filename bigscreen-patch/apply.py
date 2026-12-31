@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Make Bigscreen hand the Home button to our side menu, make the scroll wheel work on its home screen, and show
-favourites there instead of recent apps.
+favourites and open apps there instead of long lists.
 
 Usage: apply.py FOLDER   (the homescreen package's contents/ui folder)
 
@@ -41,14 +41,48 @@ SCROLL = """    // console-session: scrolling moves between rows
 """
 
 
-FAVOURITES = """
-    // console-session: the same favourites as in the side menu
-    SharedFavourites {
-        id: sharedFavourites
+LINK = """
+    // console-session: favourites and open apps, the same as in the side menu
+    MenuLink {
+        id: menuLink
+        onFirstAdded: favAppsView.currentIndex = 0
     }
+
+    // When every row fits on the screen, nothing has to scroll
+    readonly property real rowsHeight: launcherHomeColumn.implicitHeight
+    readonly property bool allFits: rowsHeight <= height - startY + 1
 """
 
-RECENT = '    <entry name="showRecent" type="Bool">\n        <default>{}</default>\n'
+OPEN_NOW = """        DelegateListView {
+            id: openView
+            property var currentViewUpwards: visible ? openView : favAppsView.currentViewUpwards
+            property var currentViewDownwards: visible ? openView : recentView.currentViewDownwards
+
+            title: "Open now"
+            opacity: root.sectionOpacity(openView)
+            Behavior on opacity { OpacityAnimator { duration: Kirigami.Units.longDuration } }
+            model: menuLink.openApps
+            visible: count > 0
+            currentIndex: 0
+            onVisibleChanged: if (!visible && launcherHomeColumn.currentSection === openView)
+                root.activateAppView()
+            onActiveFocusChanged: if (activeFocus)
+                launcherHomeColumn.currentSection = openView
+            delegate: Delegates.OpenAppDelegate {
+                app: model
+                onClicked: {
+                    Bigscreen.NavigationSoundEffects.playClickedSound();
+                    menuLink.switchTo(model.key);
+                }
+            }
+
+            navigationUp: favAppsView.currentViewUpwards
+            navigationDown: recentView.currentViewDownwards
+        }
+
+"""
+
+SECTION = '    <entry name="show{}" type="Bool">\n        <default>{}</default>\n'
 
 
 def instead(indent, call):
@@ -70,19 +104,36 @@ CHANGES = {
     ],
     "HomeScreen.qml": [
         ("    LauncherMenu {\n        id: launcher\n", SCROLL, ""),
+        ("            const desiredY = parent.height / 2;\n", None,
+         "            // Higher up if that makes every row fit\n"
+         "            const highest = parent.height - launcher.rowsHeight;\n"
+         "            const desiredY = highest >= minY ? Math.min(parent.height / 2, highest - Kirigami.Units.gridUnit * 1.5) : parent.height / 2;\n"),
+    ],
+    "launcher/LauncherMenu.qml": [
+        ("    readonly property bool scrolledDown: launcherHome.scrolledDown\n", "", "    readonly property real rowsHeight: launcherHome.rowsHeight\n"),
     ],
     "launcher/LauncherHome.qml": [
-        ("    property Item navigationUp\n", "", FAVOURITES),
+        ("    property Item navigationUp\n", "", LINK),
+        ("    readonly property bool scrolledDown: launcherHomeColumn.currentSection && ", None,
+         "    readonly property bool scrolledDown: !allFits && launcherHomeColumn.currentSection && "),
+        ("        return section.y < current.y ? 0 : 0.5;\n", None, "        return section.y < current.y && !allFits ? 0 : 0.5;\n"),
+        ("            if (!currentSection) {\n", None, "            if (!currentSection || root.allFits) {\n"),
         ("            title: i18n(\"Favorites\")\n", None, "            title: \"Favourites\"\n"),
-        ("            model: Plasmoid.favsListModel\n", None, "            model: sharedFavourites.model\n"),
+        ("            model: Plasmoid.favsListModel\n", None, "            model: menuLink.favourites\n"),
+        ("            navigationDown: recentView.currentViewDownwards\n", None, "            navigationDown: openView.currentViewDownwards\n"),
+        ("        DelegateListView {\n            id: recentView\n", OPEN_NOW, ""),
+        ("            property var currentViewUpwards: visible ? recentView : favAppsView.currentViewUpwards\n", None,
+         "            property var currentViewUpwards: visible ? recentView : openView.currentViewUpwards\n"),
+        ("            navigationUp: favAppsView.currentViewUpwards\n            navigationDown: appsView.currentViewDownwards\n", None,
+         "            navigationUp: openView.currentViewUpwards\n            navigationDown: appsView.currentViewDownwards\n"),
     ],
     "launcher/delegates/FavDelegate.qml": [
-        # The "Add favourites" tile
-        ("    onClicked: {\n", "", "        if (!modelData.ApplicationStorageIdRole) {\n            favsManagerWindowView.showOverlay();\n            return;\n        }\n"),
+        # The "Add favourites" and "All apps" tiles
+        ("    onClicked: {\n", "", "        if (modelData.action) {\n            modelData.action === \"add\" ? favsManagerWindowView.showOverlay() : menuLink.openAllApps();\n            return;\n        }\n"),
     ],
-    # Off to start with. "Edit Home Screen" can bring it back.
+    # Off to start with. "Edit Home Screen" can bring them back.
     "../config/main.xml": [
-        (RECENT.format("true"), None, RECENT.format("false")),
+        (SECTION.format(row, "true"), None, SECTION.format(row, "false")) for row in ("Recent", "Applications", "Games")
     ],
     "homeoverlay/HomeOverlayWindow.qml": [
         ("    id: window\n", "", "    property var openSideMenu: () => {}\n"),
@@ -96,14 +147,15 @@ def main():
         sys.exit(__doc__)
     folder = Path(sys.argv[1])
     added = {Path(__file__).with_name(name): folder / place / name for name, place in
-             (("SideMenuProblem.qml", ""), ("HomeScroll.qml", ""), ("SharedFavourites.qml", "launcher"))}
+             (("SideMenuProblem.qml", ""), ("HomeScroll.qml", ""), ("MenuLink.qml", "launcher"),
+              ("OpenAppDelegate.qml", "launcher/delegates"))}
     for file in added:
         if not file.is_file():
             sys.exit(f"{file} is missing; nothing done")
     results = {}
     for name, edits in CHANGES.items():
         text = (folder / name).read_text("utf-8")
-        if any(word in text for word in ("openSideMenu", "HomeScroll", "sharedFavourites")):
+        if any(word in text for word in ("openSideMenu", "HomeScroll", "menuLink")):
             sys.exit(f"{name} is already changed; nothing done")
         for line, before, after in edits:
             found = re.findall(line, text) if isinstance(line, re.Pattern) else [line] * text.count(line)
@@ -115,7 +167,7 @@ def main():
         (folder / name).write_text(text, "utf-8")
     for file, place in added.items():
         shutil.copy(file, place)
-    print("Bigscreen now uses the side menu and its favourites.")
+    print("Bigscreen now uses the side menu, its favourites and its open apps.")
 
 
 main()

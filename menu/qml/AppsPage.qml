@@ -20,6 +20,8 @@ FocusScope {
     function leave() {
         if (catalog.search.length)
             catalog.search = ""
+        else if (menu.firstPage === "apps")
+            menu.close()
         else
             menu.page = "menu"
     }
