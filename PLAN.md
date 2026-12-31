@@ -201,6 +201,7 @@ To see the boot menu, press Esc or hold Shift while the computer starts. To alwa
    - **Updates** show how far they are, what's being downloaded or updated, and why something failed, from the updater's log.
    - **Wallpaper**: a page in Settings with ours and your own pictures, for the home and lock screens.
    - **Picture-in-picture** videos stay small and above apps, but full-screen games cover them. Small windows can be dragged.
+   - **Full-size apps** that get dragged by a browser tab go back to full size when you let go (`image/session/keep-full-size`).
    - **Type to search**: typing on the home screen or in the side menu opens the Apps page and searches for it.
    - **Quick switches** in the side menu: Wi-Fi, Bluetooth, night light, do not disturb. One is hidden if the computer
      doesn't have that hardware.

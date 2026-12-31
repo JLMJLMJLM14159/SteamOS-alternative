@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Description": "Puts a full-size app back after its own tab or title bar was dragged",
+        "EnabledByDefault": true,
+        "Icon": "window",
+        "Id": "vivid-keep-full-size",
+        "License": "GPL-2.0-or-later",
+        "Name": "Keep apps full size"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}
