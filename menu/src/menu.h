@@ -49,6 +49,7 @@ public:
 public Q_SLOTS:
     Q_SCRIPTABLE void Home(); // the Home button: open, close, or next app when pressed twice
     Q_SCRIPTABLE void Open(const QString &page);
+    Q_SCRIPTABLE void Search(const QString &typed); // opens the Apps page if needed, and adds to what's in its search box
     Q_SCRIPTABLE void NextApp();
     Q_SCRIPTABLE void PreviousApp();
     Q_SCRIPTABLE void Screenshot();

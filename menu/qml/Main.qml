@@ -31,6 +31,15 @@ QtObject {
             anchors.fill: parent
             focus: true
 
+            // Typing anywhere in the menu searches the apps. The Apps page takes its own typing.
+            Keys.onPressed: event => {
+                if (confirm.visible || event.text.length !== 1 || event.text < " " || event.text === "\x7f"
+                    || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+                    return
+                menu.Search(event.text)
+                event.accepted = true
+            }
+
             function start() {
                 forceActiveFocus()
                 if (menu.page === "apps")

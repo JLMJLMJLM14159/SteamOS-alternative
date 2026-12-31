@@ -9,7 +9,6 @@ FocusScope {
     readonly property bool typing: field.activeFocus
 
     function start() {
-        catalog.reset()
         toGrid()
         grid.positionViewAtBeginning()
     }

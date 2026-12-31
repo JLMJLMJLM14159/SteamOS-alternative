@@ -165,6 +165,9 @@ void Menu::setPage(const QString &page)
 {
     if (m_page != page) {
         m_page = page;
+        if (page == "apps"_L1) {
+            m_catalog->reset();
+        }
         if (page == "apps"_L1 && m_librarySync.state() == QProcess::NotRunning && !m_librarySync.program().isEmpty()) {
             m_librarySync.start();
         }
@@ -184,6 +187,7 @@ void Menu::show(const QString &page)
         m_visible = true;
         m_firstPage = page;
         qInfo() << "Opened" << page << "over" << m_apps->currentKey();
+        m_catalog->reset();
         setPage(page);
         Q_EMIT visibleChanged();
     } else {
@@ -232,6 +236,18 @@ void Menu::Open(const QString &page)
 {
     static const QStringList pages{u"menu"_s, u"sound"_s, u"apps"_s, u"power"_s};
     show(pages.contains(page) ? page : page == "library"_L1 ? u"apps"_s : u"menu"_s);
+}
+
+void Menu::Search(const QString &typed)
+{
+    if (!m_visible || m_page != "apps"_L1) {
+        if (typed.trimmed().isEmpty()) {
+            return;
+        }
+        show(u"apps"_s);
+    }
+    // Adding, not replacing: the next letters can arrive before the page is ready to take them itself.
+    m_catalog->setSearch(m_catalog->search() + typed);
 }
 
 void Menu::NextApp()

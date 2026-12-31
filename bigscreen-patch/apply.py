@@ -32,6 +32,18 @@ HELPER = """
 """
 
 
+TYPING = """    // console-session: typing searches the apps
+    Keys.onPressed: (event) => {
+        if (event.text.length !== 1 || event.text < " " || event.text === "\\x7f"
+            || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) {
+            return;
+        }
+        launcher.search(event.text);
+        event.accepted = true;
+    }
+
+"""
+
 SCROLL = """    // console-session: scrolling moves between rows
     HomeScroll {
         anchors.fill: parent
@@ -51,6 +63,10 @@ LINK = """
     // When every row fits on the screen, nothing has to scroll
     readonly property real rowsHeight: launcherHomeColumn.implicitHeight
     readonly property bool allFits: rowsHeight <= height - startY + 1
+
+    function search(typed) {
+        menuLink.search(typed);
+    }
 """
 
 OPEN_NOW = """        DelegateListView {
@@ -103,6 +119,7 @@ CHANGES = {
         ("        id: homeOverlayWindow\n", "", "        openSideMenu: () => root.openSideMenu()\n"),
     ],
     "HomeScreen.qml": [
+        ("    HomeHeader {\n        id: header\n", TYPING, ""),
         ("    LauncherMenu {\n        id: launcher\n", SCROLL, ""),
         ("            const desiredY = parent.height / 2;\n", None,
          "            // Higher up if that makes every row fit\n"
@@ -110,7 +127,7 @@ CHANGES = {
          "            const desiredY = highest >= minY ? Math.min(parent.height / 2, highest - Kirigami.Units.gridUnit * 1.5) : parent.height / 2;\n"),
     ],
     "launcher/LauncherMenu.qml": [
-        ("    readonly property bool scrolledDown: launcherHome.scrolledDown\n", "", "    readonly property real rowsHeight: launcherHome.rowsHeight\n"),
+        ("    readonly property bool scrolledDown: launcherHome.scrolledDown\n", "", "    readonly property real rowsHeight: launcherHome.rowsHeight\n\n    function search(typed) {\n        launcherHome.search(typed);\n    }\n"),
     ],
     "launcher/LauncherHome.qml": [
         ("    property Item navigationUp\n", "", LINK),

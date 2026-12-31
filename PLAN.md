@@ -194,6 +194,7 @@ To see the boot menu, press Esc or hold Shift while the computer starts. To alwa
    - **Home screen**: "Open now" with the open apps (red when one needs attention, hidden when nothing is open), then
      Favourites, ending with an "All apps" tile. The long Applications and Games rows and recent apps are off, but "Edit Home
      Screen" can bring them back.
+   - **Type to search**: typing on the home screen or in the side menu opens the Apps page and searches for it.
    - **Quick switches** in the side menu: Wi-Fi, Bluetooth, night light, do not disturb. One is hidden if the computer
      doesn't have that hardware.
    - **Status** line at the top of the side menu: battery (if there is one), free storage, and "update ready", which

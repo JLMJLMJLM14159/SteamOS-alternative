@@ -68,6 +68,9 @@ Item {
     function openAllApps() {
         call("Open", [new DBus.string("apps")]);
     }
+    function search(typed) {
+        call("Search", [new DBus.string(typed)]);
+    }
     function switchTo(key) {
         call("SwitchTo", [new DBus.string(key)]);
     }
