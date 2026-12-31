@@ -22,7 +22,7 @@ grep -q '^InteractiveWindowMoveEnabled' /etc/xdg/kwinrc || printf '\n[Windows]\n
 install -Dm644 "$here/kwinrulesrc" /etc/xdg/kwinrulesrc
 
 # Dragging a browser tab moves its window past that rule, so a small script puts it back
-test -d /usr/share/kwin-wayland/scripts || { echo "KWin's scripts have moved" >&2; exit 1; }
+test -d /usr/share/kwin/scripts || { echo "KWin's scripts have moved" >&2; exit 1; }
 for file in metadata.json contents/code/main.js; do
-    install -Dm644 "$here/keep-full-size/$file" "/usr/share/kwin-wayland/scripts/vivid-keep-full-size/$file"
+    install -Dm644 "$here/keep-full-size/$file" "/usr/share/kwin/scripts/vivid-keep-full-size/$file"
 done
