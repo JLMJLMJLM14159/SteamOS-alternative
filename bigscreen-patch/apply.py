@@ -55,8 +55,8 @@ LINK = """
 
 OPEN_NOW = """        DelegateListView {
             id: openView
-            property var currentViewUpwards: visible ? openView : favAppsView.currentViewUpwards
-            property var currentViewDownwards: visible ? openView : recentView.currentViewDownwards
+            property var currentViewUpwards: visible ? openView : root.navigationUp
+            property var currentViewDownwards: visible ? openView : favAppsView.currentViewDownwards
 
             title: "Open now"
             opacity: root.sectionOpacity(openView)
@@ -65,7 +65,7 @@ OPEN_NOW = """        DelegateListView {
             visible: count > 0
             currentIndex: 0
             onVisibleChanged: if (!visible && launcherHomeColumn.currentSection === openView)
-                root.activateAppView()
+                favAppsView.forceActiveFocus()
             onActiveFocusChanged: if (activeFocus)
                 launcherHomeColumn.currentSection = openView
             delegate: Delegates.OpenAppDelegate {
@@ -76,8 +76,8 @@ OPEN_NOW = """        DelegateListView {
                 }
             }
 
-            navigationUp: favAppsView.currentViewUpwards
-            navigationDown: recentView.currentViewDownwards
+            navigationUp: root.navigationUp
+            navigationDown: favAppsView.currentViewDownwards
         }
 
 """
@@ -120,12 +120,16 @@ CHANGES = {
         ("            if (!currentSection) {\n", None, "            if (!currentSection || root.allFits) {\n"),
         ("            title: i18n(\"Favorites\")\n", None, "            title: \"Favourites\"\n"),
         ("            model: Plasmoid.favsListModel\n", None, "            model: menuLink.favourites\n"),
-        ("            navigationDown: recentView.currentViewDownwards\n", None, "            navigationDown: openView.currentViewDownwards\n"),
-        ("        DelegateListView {\n            id: recentView\n", OPEN_NOW, ""),
-        ("            property var currentViewUpwards: visible ? recentView : favAppsView.currentViewUpwards\n", None,
-         "            property var currentViewUpwards: visible ? recentView : openView.currentViewUpwards\n"),
-        ("            navigationUp: favAppsView.currentViewUpwards\n            navigationDown: appsView.currentViewDownwards\n", None,
-         "            navigationUp: openView.currentViewUpwards\n            navigationDown: appsView.currentViewDownwards\n"),
+        ("            property var currentViewUpwards: visible ? favAppsView : root.navigationUp\n", None,
+         "            property var currentViewUpwards: visible ? favAppsView : openView.currentViewUpwards\n"),
+        ("            navigationUp: root.navigationUp\n", None, "            navigationUp: openView.currentViewUpwards\n"),
+        ("launcherHomeColumn.currentSection !== favAppsView.currentViewDownwards\n", None,
+         "launcherHomeColumn.currentSection !== openView.currentViewDownwards\n"),
+        ("        favAppsView.currentViewDownwards?.forceActiveFocus();\n", None, "        openView.currentViewDownwards?.forceActiveFocus();\n"),
+        ("        readonly property Item firstSection: favAppsView.currentViewDownwards\n", None,
+         "        readonly property Item firstSection: openView.currentViewDownwards\n"),
+        # The first row. Added last, as it has some of the lines looked for above.
+        ("        DelegateListView {\n            id: favAppsView\n", OPEN_NOW, ""),
     ],
     "launcher/delegates/FavDelegate.qml": [
         # The "Add favourites" and "All apps" tiles

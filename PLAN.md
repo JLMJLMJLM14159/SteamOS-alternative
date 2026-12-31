@@ -191,8 +191,8 @@ To see the boot menu, press Esc or hold Shift while the computer starts. To alwa
    - **Favourites** at the top of the side menu, as a row of icons, and as the first row on the home screen (in place
      of recent apps). It's one list: change it in Apps (right-click, long press, or X on a controller) or in the home
      screen's "Edit Home Screen". The side menu shows the first 7.
-   - **Home screen**: Favourites, ending with an "All apps" tile, then "Open now" with the open apps (red when one needs
-     attention, hidden when nothing is open). The long Applications and Games rows and recent apps are off, but "Edit Home
+   - **Home screen**: "Open now" with the open apps (red when one needs attention, hidden when nothing is open), then
+     Favourites, ending with an "All apps" tile. The long Applications and Games rows and recent apps are off, but "Edit Home
      Screen" can bring them back.
    - **Quick switches** in the side menu: Wi-Fi, Bluetooth, night light, do not disturb. One is hidden if the computer
      doesn't have that hardware.
