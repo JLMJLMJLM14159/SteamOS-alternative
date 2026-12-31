@@ -40,15 +40,18 @@ public:
     void setTab(const QString &tab);
     QString search() const { return m_search; }
     void setSearch(const QString &search);
+    void setExtras(const QList<AppEntry> &extras); // results that aren't apps
     QVariantList favourites() const; // in the order they were added
 
     Q_INVOKABLE bool isFavourite(const QString &key) const { return m_favourites.contains(key); }
     Q_INVOKABLE void toggleFavourite(const QString &key);
+    void moveFavourite(const QString &key, int step);
     Q_INVOKABLE void stepTab(int step);
     Q_INVOKABLE void reset(); // back to All with no search
 
 Q_SIGNALS:
     void changed();
+    void searchChanged();
     void favouritesChanged();
     void favouritesEdited(); // the user changed them, so save
 
@@ -59,6 +62,7 @@ private:
     QStringList m_tabs{QStringLiteral("All")};
     QString m_tab = QStringLiteral("All");
     QString m_search;
+    QList<AppEntry> m_extras;
     QStringList m_favourites;
     AppListModel m_shown;
 };

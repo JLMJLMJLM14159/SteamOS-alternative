@@ -59,7 +59,7 @@ RUN set -eu; \
     test -x /usr/libexec/plasma-login-greeter; \
     QT_QPA_PLATFORM=offscreen /usr/libexec/console-login-greeter --help >/dev/null; \
     QT_QPA_PLATFORM=offscreen console-menu --check; \
-    pages=$(find /usr/lib64 -name "kcm_console_*.so"); test "$(echo "$pages" | wc -l)" -eq 8; \
+    pages=$(find /usr/lib64 -name "kcm_console_*.so"); test "$(echo "$pages" | wc -l)" -eq 9; \
     if ldd /usr/bin/console-menu /usr/bin/console-screenshot /usr/libexec/console-login-greeter $pages | grep 'not found'; then exit 1; fi; \
     test -e /usr/lib/systemd/user/console-menu.service; \
     sh /tmp/vivid/start-logo.sh; \

@@ -11,6 +11,7 @@ Item {
     signal back()
     property bool locked: false // while a question is open, it has the focus
     property int lastRow: 0
+    implicitHeight: topColumn.height + column.implicitHeight + bottomColumn.height
 
     // Rows come and go as apps open and close. If the selected one goes, select its neighbour.
     function keepFocus() {

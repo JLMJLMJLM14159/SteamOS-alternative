@@ -3,20 +3,26 @@
 
 #include "apps.h"
 #include "catalog.h"
+#include "finder.h"
 #include "keyboards.h"
 #include "notifications.h"
 #include "screenshot.h"
 #include "sound.h"
 #include "system.h"
+#include "../../settings/links.h"
 
 #include <KConfigGroup>
 #include <KGlobalAccel>
 #include <KGlobalShortcutInfo>
 #include <KIO/CommandLauncherJob>
+#include <KIO/OpenUrlJob>
 #include <KSharedConfig>
 #include <KSycoca>
 #include <QAction>
+#include <QClipboard>
 #include <QCoreApplication>
+#include <QDir>
+#include <QGuiApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QIcon>
@@ -45,6 +51,7 @@ Menu::Menu(Apps *apps, Notifications *notifications, Sound *sound, System *syste
     , m_sound(sound)
     , m_system(system)
     , m_catalog(catalog)
+    , m_finder(new Finder(this))
     , m_keyboards(keyboards)
 {
     connect(&m_gamepad, &Gamepad::action, this, &Menu::handlePad);
@@ -68,6 +75,15 @@ Menu::Menu(Apps *apps, Notifications *notifications, Sound *sound, System *syste
     connect(m_apps->open(), &QAbstractItemModel::rowsInserted, this, later);
     connect(m_apps->open(), &QAbstractItemModel::rowsRemoved, this, later);
     connect(m_apps->open(), &QAbstractItemModel::dataChanged, this, later);
+    // An app can open or close while its options are showing.
+    for (AppListModel *model : {m_apps->open(), m_apps->background()}) {
+        connect(model, &QAbstractItemModel::rowsInserted, this, &Menu::refreshOptions);
+        connect(model, &QAbstractItemModel::rowsRemoved, this, &Menu::refreshOptions);
+    }
+    connect(m_catalog, &Catalog::favouritesChanged, this, &Menu::refreshOptions);
+    m_finder->setHome(QDir::homePath());
+    connect(m_catalog, &Catalog::searchChanged, this, [this] { m_finder->search(m_catalog->search()); });
+    connect(m_finder, &Finder::found, m_catalog, &Catalog::setExtras);
     connect(m_catalog, &Catalog::favouritesEdited, this, [this] { Q_EMIT FavouritesChanged(m_catalog->favouriteKeys()); });
 }
 
@@ -201,6 +217,10 @@ void Menu::close(bool backToApp)
         return;
     }
     m_visible = false;
+    if (!m_options.isEmpty()) {
+        m_options.clear();
+        Q_EMIT optionsChanged();
+    }
     qInfo() << "Closed";
     m_backgroundTimer.stop();
     m_system->setActive(false);
@@ -335,12 +355,160 @@ void Menu::loadApps()
         apps << CatalogApp{key, service->name(), service->icon(), service->categories(), QStringList{service->genericName()} + service->keywords()};
     }
     m_catalog->setApps(apps);
+    refreshOptions();
+    loadSettings();
 }
 
 void Menu::startApp(const QString &shortcut)
 {
+    if (shortcut.startsWith(":sum:"_L1)) {
+        const QString answer = shortcut.mid(5);
+        close(); // back to what you were doing, to paste it
+        QGuiApplication::clipboard()->setText(answer);
+        m_notifications->Notify(u"Calculator"_s, 0, u"accessories-calculator"_s, answer + u" copied"_s, {}, {}, {{u"transient"_s, true}}, -1);
+        return;
+    }
+    if (shortcut.startsWith(":page:"_L1)) {
+        openSettings(shortcut.mid(6));
+        return;
+    }
     close(false);
-    m_apps->activateOrLaunch(KService::serviceByStorageId(shortcut));
+    if (shortcut.startsWith(":kde:"_L1)) {
+        openSettingsLink(shortcut.mid(5));
+    } else if (shortcut.startsWith(":file:"_L1)) {
+        auto *job = new KIO::OpenUrlJob(QUrl::fromLocalFile(shortcut.mid(6)));
+        job->setRunExecutables(false); // only ever opens it, even if it's a program
+        job->start();
+    } else {
+        m_apps->activateOrLaunch(KService::serviceByStorageId(shortcut));
+    }
+}
+
+void Menu::loadSettings()
+{
+    QList<FoundSetting> settings;
+    const auto forTv = [](const KPluginMetaData &page) { return page.formFactors().contains("mediacenter"_L1); };
+    for (const KPluginMetaData &page : KPluginMetaData::findPlugins(u"plasma/kcms/systemsettings"_s, forTv)) {
+        settings << FoundSetting{u":page:"_s + page.pluginId(), page.name(), page.iconName(),
+                                 page.description().split(u' ') + page.value(u"X-KDE-Keywords"_s).split(u',', Qt::SkipEmptyParts)};
+    }
+    for (const QVariant &value : settingsLinks()) {
+        const QVariantMap link = value.toMap();
+        settings << FoundSetting{u":kde:"_s + link.value(u"id"_s).toString(), link.value(u"name"_s).toString(), link.value(u"icon"_s).toString(),
+                                 link.value(u"about"_s).toString().split(u' ')};
+    }
+    m_finder->setSettings(settings);
+}
+
+static KService::Ptr shortcutOf(const QString &app)
+{
+    const KService::Ptr found = KService::serviceByStorageId(app);
+    return found ? found : Apps::service(app);
+}
+
+void Menu::Options(const QString &app)
+{
+    if (app.startsWith(u':')) {
+        return; // a file or a setting
+    }
+    m_options = {{u"asked"_s, app}};
+    refreshOptions();
+    if (!m_visible && !m_options.isEmpty()) {
+        show(u"options"_s);
+    }
+}
+
+void Menu::refreshOptions()
+{
+    if (m_options.isEmpty()) {
+        return;
+    }
+    const QString asked = m_options.value(u"asked"_s).toString();
+    const KService::Ptr app = shortcutOf(asked);
+    QVariantMap options{{u"asked"_s, asked}};
+    const auto find = [&](AppListModel *model) {
+        const QList<AppEntry> entries = model->entries();
+        for (const AppEntry &entry : entries) {
+            if (entry.key == asked || (app && (ProcessTable::sameApp(entry.key, app->storageId()) || ProcessTable::sameApp(entry.key, app->desktopEntryName())))) {
+                options.insert(u"running"_s, entry.key);
+                options.insert(u"name"_s, entry.name);
+                options.insert(u"icon"_s, entry.icon);
+                return true;
+            }
+        }
+        return false;
+    };
+    const bool open = find(m_apps->open());
+    if (!open && !find(m_apps->background()) && !app) {
+        closeOptions(); // it closed, and it has no shortcut to open it with
+        return;
+    }
+    options.insert(u"open"_s, open);
+    if (app) {
+        const QString key = app->storageId();
+        const QStringList favourites = m_catalog->favouriteKeys();
+        options.insert(u"key"_s, key);
+        options.insert(u"name"_s, app->name());
+        options.insert(u"icon"_s, app->icon());
+        options.insert(u"favourite"_s, favourites.contains(key));
+        options.insert(u"canMove"_s, favourites.contains(key) && m_catalog->favourites().size() > 1);
+        // Apps from the app store, and Steam games. The rest are part of the system.
+        options.insert(u"canUninstall"_s, !app->property<QString>(u"X-Flatpak"_s).isEmpty() || key.startsWith("console-library-steam-"_L1));
+    }
+    if (options != m_options) {
+        m_options = options;
+        Q_EMIT optionsChanged();
+    }
+}
+
+void Menu::closeOptions()
+{
+    if (m_visible && m_page == "options"_L1) {
+        close();
+    } else if (!m_options.isEmpty()) {
+        m_options.clear();
+        Q_EMIT optionsChanged();
+    }
+}
+
+void Menu::moveFavourite(int step)
+{
+    m_catalog->moveFavourite(m_options.value(u"key"_s).toString(), step);
+}
+
+void Menu::uninstall()
+{
+    const KService::Ptr app = shortcutOf(m_options.value(u"key"_s).toString());
+    if (!app) {
+        return;
+    }
+    const QString key = app->storageId(), name = app->name(), icon = app->icon();
+    closeOptions();
+    if (key.startsWith("console-library-steam-"_L1)) {
+        // Steam asks before it removes anything.
+        close(false);
+        (new KIO::CommandLauncherJob(u"steam"_s, {u"steam://uninstall/"_s + key.mid(22).chopped(8)}))->start();
+        return;
+    }
+    const bool mine = app->entryPath().startsWith(QDir::homePath()) || QFileInfo(app->entryPath()).canonicalFilePath().startsWith(QDir::homePath());
+    qInfo() << "Uninstalling" << key;
+    auto *process = new QProcess(this);
+    const auto done = [this, process, key, name, icon](bool worked) {
+        process->deleteLater();
+        qInfo() << "Uninstalled" << key << worked << process->readAllStandardError();
+        if (worked && m_catalog->isFavourite(key)) {
+            m_catalog->toggleFavourite(key);
+        }
+        m_notifications->Notify(name, 0, icon, worked ? name + u" was uninstalled"_s : u"Couldn't uninstall "_s + name,
+                                worked ? QString() : u"Try again from the app store."_s, {}, {{u"transient"_s, true}}, -1);
+    };
+    connect(process, &QProcess::finished, this, [done](int code, QProcess::ExitStatus status) { done(status == QProcess::NormalExit && code == 0); });
+    connect(process, &QProcess::errorOccurred, this, [done](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            done(false);
+        }
+    });
+    process->start(u"flatpak"_s, {u"uninstall"_s, u"--noninteractive"_s, u"-y"_s, mine ? u"--user"_s : u"--system"_s, app->property<QString>(u"X-Flatpak"_s)});
 }
 
 void Menu::askForKeyboard()

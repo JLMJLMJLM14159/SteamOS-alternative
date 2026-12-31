@@ -42,6 +42,11 @@ install -Dm644 "$here/wallpaper/vivid-wallpaper.js" \
     $share/plasma/shells/org.kde.plasma.bigscreen/contents/updates/vivid-wallpaper.js
 printf '\n[Greeter][Wallpaper][org.kde.image][General]\nImage=file://%s/Vivid/\n' $papers >> /etc/xdg/kscreenlockerrc
 
+# Our Wallpaper page in Settings replaces Bigscreen's, which opens the desktop's window for it
+old=$(find /usr/lib64/qt6/plugins -name kcm_mediacenter_wallpaper.so)
+test -n "$old" || { echo "Bigscreen's Wallpaper page has moved" >&2; exit 1; }
+rm -f "$old" $share/applications/kcm_mediacenter_wallpaper.desktop
+
 # Terminal welcome
 motd=$share/ublue-os/motd
 install -Dm644 "$here/welcome.md" $motd/template.md

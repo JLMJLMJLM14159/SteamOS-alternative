@@ -8,7 +8,7 @@ Status: built, and tested in the cloud. Next is the first laptop test: [Stage 0]
 | `menu/` | Side menu, notifications, app switching, controller helper |
 | `library/` | Makes Apps entries for Steam games and Minecraft packs |
 | `screenshot/` | Screenshot app |
-| `settings/` | Our eight pages in Settings: Notifications, Sleep & Lock, Night Light, Startup Apps, Side Menu, Storage, Updates & About, More Settings |
+| `settings/` | Our nine pages in Settings: Notifications, Sleep & Lock, Night Light, Startup Apps, Side Menu, Storage, Wallpaper, Updates & About, More Settings |
 | `bigscreen-patch/` | Makes Bigscreen's Home button open our menu instead of its own, and the scroll wheel work on the home screen |
 | `theme/` | Our login, lock, power and loading screens, and the colours for everything else |
 | `log/` | Saves a log when the menu crashes or freezes |
@@ -194,6 +194,13 @@ To see the boot menu, press Esc or hold Shift while the computer starts. To alwa
    - **Home screen**: "Open now" with the open apps (red when one needs attention, hidden when nothing is open), then
      Favourites, ending with an "All apps" tile. The long Applications and Games rows and recent apps are off, but "Edit Home
      Screen" can bring them back.
+   - Search also finds settings, files in your home folder and the answers to sums (`64*27`, `15% of 80`).
+   - **Options**: hold (or right-click) an app on the home screen, in Favourites or in Apps, or press X in Apps. Open, Close,
+     Force quit, Favourites, Move and Uninstall. Uninstall is only there for app store apps and Steam games.
+   - **Missed notifications**: a row in the side menu while there are some. Opening an app clears its own.
+   - **Updates** show how far they are, what's being downloaded or updated, and why something failed, from the updater's log.
+   - **Wallpaper**: a page in Settings with ours and your own pictures, for the home and lock screens.
+   - **Picture-in-picture** videos stay small and above apps, but full-screen games cover them. Small windows can be dragged.
    - **Type to search**: typing on the home screen or in the side menu opens the Apps page and searches for it.
    - **Quick switches** in the side menu: Wi-Fi, Bluetooth, night light, do not disturb. One is hidden if the computer
      doesn't have that hardware.

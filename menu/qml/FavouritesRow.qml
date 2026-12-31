@@ -11,6 +11,7 @@ MenuRow {
     height: Style.px(56)
     cells: shown.length
     onActivated: cell => menu.startApp(shown[cell].key)
+    Keys.onMenuPressed: menu.Options(shown[cell].key)
 
     Row {
         anchors.verticalCenter: parent.verticalCenter
@@ -34,7 +35,9 @@ MenuRow {
                     anchors.fill: parent
                     hoverEnabled: true
                     onPositionChanged: if (!pin.focused) { root.cell = pin.index; root.forceActiveFocus() }
-                    onClicked: root.press(pin.index)
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => mouse.button === Qt.RightButton ? menu.Options(pin.modelData.key) : root.press(pin.index)
+                    onPressAndHold: menu.Options(pin.modelData.key)
                 }
             }
         }

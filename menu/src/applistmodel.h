@@ -12,10 +12,12 @@ struct AppEntry {
     QVariant icon;
     bool attention = false;
     bool current = false;
+    QString note; // what kind of search result it is
+    int rank = 0; // lower ones come first; the rest is alphabetical
     bool operator==(const AppEntry &other) const
     {
         // Icons are left out: comparing them is slow and they follow the key.
-        return key == other.key && name == other.name && attention == other.attention && current == other.current;
+        return key == other.key && name == other.name && attention == other.attention && current == other.current && note == other.note && rank == other.rank;
     }
 };
 
@@ -24,7 +26,7 @@ class AppListModel : public QAbstractListModel
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
 public:
-    enum Role { KeyRole = Qt::UserRole + 1, NameRole, IconRole, AttentionRole, CurrentRole };
+    enum Role { KeyRole = Qt::UserRole + 1, NameRole, IconRole, AttentionRole, CurrentRole, NoteRole };
     using QAbstractListModel::QAbstractListModel;
 
     static void sort(QList<AppEntry> &entries);

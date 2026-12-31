@@ -1,6 +1,33 @@
 [General]
-count=1
-rules=vivid-full-size
+count=2
+rules=vivid-picture-in-picture,vivid-full-size
+
+# The first rule that has something to say about a window wins.
+[vivid-picture-in-picture]
+Description=Small videos stay small, above your apps
+# A browser's picture-in-picture window. Full-screen games still cover it.
+title=^Picture[ -]in[ -][Pp]icture$
+titlematch=3
+types=1
+above=true
+aboverule=2
+maximizehoriz=false
+maximizehorizrule=2
+maximizevert=false
+maximizevertrule=2
+noborder=true
+noborderrule=2
+# Clicking it works, but typing and the controller stay with the app or home screen behind it.
+acceptfocus=false
+acceptfocusrule=2
+# Starts in the top left corner. Drag it anywhere.
+placement=6
+placementrule=2
+# It belongs to its app, so it isn't listed as one or switched to.
+skiptaskbar=true
+skiptaskbarrule=2
+skipswitcher=true
+skipswitcherrule=2
 
 [vivid-full-size]
 Description=Apps stay full size

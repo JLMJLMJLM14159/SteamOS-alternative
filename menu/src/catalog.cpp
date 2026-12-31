@@ -70,6 +70,9 @@ void Catalog::refresh()
             shown << AppEntry{app.key, app.name, app.icon};
         }
     }
+    if (searching) {
+        shown += m_extras;
+    }
     m_shown.update(shown);
     Q_EMIT changed();
 }
@@ -80,6 +83,7 @@ void Catalog::setTab(const QString &tab)
         m_tab = tab;
         m_search.clear();
         refresh();
+        Q_EMIT searchChanged();
     }
 }
 
@@ -94,6 +98,33 @@ void Catalog::setSearch(const QString &search)
     if (search != m_search) {
         m_search = search;
         refresh();
+        Q_EMIT searchChanged();
+    }
+}
+
+void Catalog::setExtras(const QList<AppEntry> &extras)
+{
+    if (extras != m_extras) {
+        m_extras = extras;
+        refresh();
+    }
+}
+
+void Catalog::moveFavourite(const QString &key, int step)
+{
+    // Past ones that are uninstalled, because those aren't shown.
+    const auto installed = [this](const QString &other) {
+        return std::any_of(m_all.begin(), m_all.end(), [&](const CatalogApp &app) { return app.key == other; });
+    };
+    const qsizetype from = m_favourites.indexOf(key);
+    qsizetype to = from + step;
+    while (to >= 0 && to < m_favourites.size() && !installed(m_favourites[to])) {
+        to += step;
+    }
+    if (from >= 0 && to >= 0 && to < m_favourites.size()) {
+        m_favourites.move(from, to);
+        Q_EMIT favouritesChanged();
+        Q_EMIT favouritesEdited();
     }
 }
 
@@ -102,6 +133,7 @@ void Catalog::reset()
     m_search.clear();
     m_tab = u"All"_s;
     refresh();
+    Q_EMIT searchChanged();
 }
 
 void Catalog::setFavouriteKeys(const QStringList &keys)

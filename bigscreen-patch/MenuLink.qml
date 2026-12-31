@@ -13,6 +13,7 @@ Item {
     property var here: [] // the apps in Bigscreen's row
     property bool ready: false // has the side menu told us its list?
     property bool updating: false
+    property var order: [] // the side menu's list, which decides who comes first
 
     signal firstAdded // the row was empty until now
 
@@ -50,7 +51,8 @@ Item {
         const tile = (key, name, comment, icon, app, action) => ({key: key, ApplicationNameRole: name, ApplicationCommentRole: comment,
                                                                  ApplicationIconRole: icon, ApplicationStorageIdRole: app, action: action});
         const list = Plasmoid.favsListModel;
-        const tiles = Array.from({length: list.count}, (_, row) => list.itemMap(row)).map(
+        const place = app => { const at = order.indexOf(app.storageId); return at < 0 ? order.length : at; };
+        const tiles = Array.from({length: list.count}, (_, row) => list.itemMap(row)).sort((a, b) => place(a) - place(b)).map(
             app => tile(app.storageId, app.name, app.comment ?? "", app.icon, app.storageId, ""));
         if (!tiles.length)
             tiles.push(tile(":add", "Add favourites", "", "list-add", "", "add"));
@@ -70,6 +72,9 @@ Item {
     }
     function search(typed) {
         call("Search", [new DBus.string(typed)]);
+    }
+    function options(key) {
+        call("Options", [new DBus.string(key)]);
     }
     function switchTo(key) {
         call("SwitchTo", [new DBus.string(key)]);
@@ -101,6 +106,7 @@ Item {
     // The menu's list is the one that counts
     function take(list) {
         const wanted = Array.from(list);
+        order = wanted;
         const apps = Plasmoid.applicationListModel;
         updating = true;
         for (let row = Plasmoid.favsListModel.count - 1; row >= 0; --row) {
@@ -120,6 +126,7 @@ Item {
         }
         here = current();
         updating = false;
+        showFavourites();
     }
 
     function start() {

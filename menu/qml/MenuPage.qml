@@ -130,6 +130,13 @@ Page {
         Line {},
         LinkRow { id: home; label: "Home"; icon: "go-home-symbolic"; onActivated: menu.goHome() },
         LinkRow { label: "Apps"; icon: "view-app-grid-symbolic"; onActivated: menu.page = "apps" },
+        LinkRow {
+            visible: notifications.missed.length > 0
+            label: "Notifications"
+            icon: "preferences-desktop-notification-symbolic"
+            note: notifications.missed.length
+            onActivated: menu.page = "notifications"
+        },
         LinkRow { label: "Settings"; icon: "configure-symbolic"; arrow: true; onActivated: menu.openSettings() },
         Line {},
         SwitchRow {},

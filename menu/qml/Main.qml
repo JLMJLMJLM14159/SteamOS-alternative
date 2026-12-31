@@ -33,7 +33,7 @@ QtObject {
 
             // Typing anywhere in the menu searches the apps. The Apps page takes its own typing.
             Keys.onPressed: event => {
-                if (confirm.visible || event.text.length !== 1 || event.text < " " || event.text === "\x7f"
+                if (confirm.visible || options.visible || event.text.length !== 1 || event.text < " " || event.text === "\x7f"
                     || event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
                     return
                 menu.Search(event.text)
@@ -44,6 +44,10 @@ QtObject {
                 forceActiveFocus()
                 if (menu.page === "apps")
                     appsPage.start()
+                else if (menu.page === "options")
+                    options.start()
+                else if (menu.page === "notifications")
+                    notificationsPage.focusFirst()
                 else if (menu.page === "sound")
                     soundPage.focusFirst()
                 else if (menu.page === "power")
@@ -59,7 +63,7 @@ QtObject {
                 width: Math.min(parent.width, Style.px(404))
                 height: parent.height
                 color: Style.panel
-                visible: menu.page !== "apps"
+                visible: menu.page !== "apps" && menu.page !== "options"
                 NumberAnimation on x { id: slide; from: -panel.width; to: 0; duration: 160; easing.type: Easing.OutCubic }
                 MouseArea { anchors.fill: parent } // keeps clicks on the panel from closing it
 
@@ -67,6 +71,7 @@ QtObject {
                     anchors { fill: parent; margins: Style.px(20); topMargin: Style.px(16); bottomMargin: Style.px(48) }
                     MenuPage { id: mainPage; anchors.fill: parent; visible: menu.page === "menu"; confirm: confirm }
                     SoundPage { id: soundPage; anchors.fill: parent; visible: menu.page === "sound" }
+                    NotificationsPage { id: notificationsPage; anchors.fill: parent; visible: menu.page === "notifications" }
                     PowerPage { id: powerPage; anchors.fill: parent; visible: menu.page === "power"; confirm: confirm }
                 }
                 Rectangle {
@@ -77,13 +82,14 @@ QtObject {
                         anchors { left: parent.left; leftMargin: Style.px(20); verticalCenter: parent.verticalCenter }
                         spacing: Style.px(20)
                         Repeater {
-                            model: [["A", "Select"], ["B", confirm.visible ? "Cancel" : menu.page !== "menu" ? "Back" : !mainPage.hasCurrent ? "Close menu" : apps.current.game ? "Back to game" : "Back to app"]]
+                            model: [["A", "Select"], ["B", confirm.visible || options.visible ? "Cancel" : menu.page !== "menu" ? "Back" : !mainPage.hasCurrent ? "Close menu" : apps.current.game ? "Back to game" : "Back to app"]]
                             delegate: Hint { required property var modelData; button: modelData[0]; text: modelData[1] }
                         }
                     }
                 }
             }
             AppsPage { id: appsPage; anchors.fill: parent; visible: menu.page === "apps" }
+            Options { id: options; confirm: confirm }
             Confirm { id: confirm }
         }
         Connections {

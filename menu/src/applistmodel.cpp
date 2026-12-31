@@ -11,6 +11,9 @@ void AppListModel::sort(QList<AppEntry> &entries)
     collator.setCaseSensitivity(Qt::CaseInsensitive);
     collator.setNumericMode(true);
     std::sort(entries.begin(), entries.end(), [&](const AppEntry &a, const AppEntry &b) {
+        if (a.rank != b.rank) {
+            return a.rank < b.rank;
+        }
         const int order = collator.compare(a.name, b.name);
         return order ? order < 0 : a.key < b.key;
     });
@@ -22,7 +25,7 @@ void AppListModel::update(QList<AppEntry> entries)
     const qsizetype before = m_entries.size();
     const auto place = [](const QList<AppEntry> &list, const AppEntry &entry) {
         return std::find_if(list.begin(), list.end(), [&](const AppEntry &e) {
-            return e.key == entry.key && e.name == entry.name;
+            return e.key == entry.key && e.name == entry.name && e.rank == entry.rank;
         });
     };
     for (int row = int(m_entries.size()) - 1; row >= 0; --row) {
@@ -84,11 +87,13 @@ QVariant AppListModel::data(const QModelIndex &index, int role) const
         return entry.attention;
     case CurrentRole:
         return entry.current;
+    case NoteRole:
+        return entry.note;
     }
     return {};
 }
 
 QHash<int, QByteArray> AppListModel::roleNames() const
 {
-    return {{KeyRole, "key"}, {NameRole, "name"}, {IconRole, "appIcon"}, {AttentionRole, "attention"}, {CurrentRole, "current"}};
+    return {{KeyRole, "key"}, {NameRole, "name"}, {IconRole, "appIcon"}, {AttentionRole, "attention"}, {CurrentRole, "current"}, {NoteRole, "note"}};
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Every app in one full-screen grid, with tabs and search.
+// Every app in one full-screen grid, with tabs and search. Searching also finds settings, files and the answers to sums.
 import QtQuick
 import org.kde.kirigami.primitives as Kirigami
 
@@ -29,9 +29,14 @@ FocusScope {
             menu.askForKeyboard()
         field.forceActiveFocus()
     }
-    function favourite(item) {
+    function options(item) {
         if (item)
-            catalog.toggleFavourite(item.key)
+            menu.Options(item.key)
+    }
+    // Enter opens the best match, wherever you were before you typed.
+    Connections {
+        target: catalog
+        function onSearchChanged() { if (root.visible) grid.currentIndex = 0 }
     }
     function changeTab(step) {
         const typing = field.activeFocus
@@ -58,7 +63,7 @@ FocusScope {
             break
         case Qt.Key_Menu:
             if (grid.activeFocus)
-                favourite(grid.currentItem)
+                options(grid.currentItem)
             break
         case Qt.Key_Backspace:
             catalog.search = catalog.search.slice(0, -1)
@@ -157,7 +162,19 @@ FocusScope {
         boundsBehavior: Flickable.StopAtBounds
         function open() { if (currentItem) menu.startApp(currentItem.key) }
         Keys.onUpPressed: event => { if (currentIndex < columns) tabs.forceActiveFocus(); else event.accepted = false }
-        Keys.onReturnPressed: event => { if (!event.isAutoRepeat) open() }
+        // Holding Enter shows the options, so opening waits until it's let go.
+        property bool held: false
+        Timer { id: hold; interval: 500; onTriggered: { grid.held = false; root.options(grid.currentItem) } }
+        onActiveFocusChanged: { held = false; hold.stop() }
+        Keys.onReturnPressed: event => { if (!event.isAutoRepeat) { held = true; hold.restart() } }
+        Keys.onReleased: event => {
+            if (event.key !== Qt.Key_Return || event.isAutoRepeat)
+                return
+            hold.stop()
+            if (held)
+                open()
+            held = false
+        }
         Keys.onEnterPressed: open()
         Keys.onSpacePressed: event => { if (catalog.search.length) event.accepted = false; else open() }
 
@@ -167,6 +184,7 @@ FocusScope {
             required property string key
             required property string name
             required property var appIcon
+            required property string note
             readonly property bool picture: typeof appIcon === "string" && appIcon.startsWith("/")
             readonly property bool selected: GridView.isCurrentItem && (grid.activeFocus || catalog.search.length > 0)
             width: grid.cellWidth
@@ -202,8 +220,10 @@ FocusScope {
                 }
                 Label {
                     anchors { right: parent.right; top: parent.top; margins: Style.px(8) }
-                    visible: catalog.favourites.some(app => app.key === tile.key)
-                    text: "Favourite"
+                    readonly property bool favourite: catalog.favourites.some(app => app.key === tile.key)
+                    visible: favourite || tile.note.length > 0
+                    width: Math.min(implicitWidth, tile.width - Style.px(32))
+                    text: favourite ? "Favourite" : tile.note
                     size: 12
                     color: "#7cc4f0"
                 }
@@ -212,8 +232,8 @@ FocusScope {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onPositionChanged: { grid.currentIndex = tile.index; if (!field.activeFocus) grid.forceActiveFocus() }
-                    onClicked: mouse => mouse.button === Qt.RightButton ? root.favourite(tile) : menu.startApp(tile.key)
-                    onPressAndHold: mouse => { if (mouse.button === Qt.LeftButton) root.favourite(tile) }
+                    onClicked: mouse => mouse.button === Qt.RightButton ? root.options(tile) : menu.startApp(tile.key)
+                    onPressAndHold: mouse => { if (mouse.button === Qt.LeftButton) root.options(tile) }
                 }
             }
         }
@@ -228,7 +248,7 @@ FocusScope {
             anchors { left: parent.left; leftMargin: Style.px(20); verticalCenter: parent.verticalCenter }
             spacing: Style.px(20)
             Hint { button: "A"; text: "Open" }
-            Hint { button: "X"; text: grid.currentItem && catalog.favourites.some(app => app.key === grid.currentItem.key) ? "Remove favourite" : "Favourite" }
+            Hint { button: "X"; text: "Options"; visible: !!grid.currentItem && !grid.currentItem.key.startsWith(":") }
             Hint { button: "Y"; text: field.activeFocus ? "Keyboard" : "Search" }
             Row { spacing: Style.px(5); Hint { button: "LB" } Hint { button: "RB"; text: "Change tab" } }
             Hint { button: "B"; text: catalog.search.length ? "Clear search" : "Back" }

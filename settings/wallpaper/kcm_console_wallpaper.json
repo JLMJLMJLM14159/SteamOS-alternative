@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Description": "The picture behind the home screen and lock screen",
+        "FormFactors": [ "mediacenter" ],
+        "Icon": "viewimage-symbolic",
+        "Name": "Wallpaper"
+    },
+    "X-KDE-Keywords": "background,picture,photo,desktop",
+    "X-KDE-System-Settings-Parent-Category": "personalization",
+    "X-KDE-Weight": 15
+}

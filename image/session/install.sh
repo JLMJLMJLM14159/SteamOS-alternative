@@ -15,5 +15,8 @@ kwin Windows TitlebarDoubleClickCommand Nothing
 # Middle and right clicks on the bar would lower the window or offer to minimise it.
 for state in Active Inactive; do for button in 2 3; do kwin MouseBindings "Command${state}Titlebar$button" Nothing; done; done
 
+# Bigscreen blocks moving windows, but pop-ups and small videos need it. [$i] stops it from changing this back.
+grep -q '^InteractiveWindowMoveEnabled' /etc/xdg/kwinrc || printf '\n[Windows]\nInteractiveWindowMoveEnabled[$i]=true\n' >> /etc/xdg/kwinrc
+
 # Apps stay full size, even when their own title bar has a button to shrink them
 install -Dm644 "$here/kwinrulesrc" /etc/xdg/kwinrulesrc

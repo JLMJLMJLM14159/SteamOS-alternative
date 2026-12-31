@@ -28,6 +28,38 @@ Notifications::Notifications(Apps *apps, QObject *parent)
     : QObject(parent)
     , m_apps(apps)
 {
+    // Looking at an app counts as having seen what it sent.
+    connect(apps, &Apps::currentChanged, this, [this] {
+        markSeen([key = m_apps->currentKey()](const QVariantMap &card) { return !key.isEmpty() && card.value(u"key"_s) == key; });
+    });
+}
+
+template<typename Which>
+void Notifications::markSeen(Which which)
+{
+    bool changed = false;
+    for (QVariant &value : m_recent) {
+        QVariantMap card = value.toMap();
+        if (!card.value(u"seen"_s).toBool() && which(card)) {
+            card.insert(u"seen"_s, true);
+            value = card;
+            changed = true;
+        }
+    }
+    if (changed) {
+        Q_EMIT missedChanged();
+    }
+}
+
+QVariantList Notifications::missed() const
+{
+    QVariantList list;
+    for (const QVariant &card : m_recent) {
+        if (!card.toMap().value(u"seen"_s).toBool()) {
+            list << card;
+        }
+    }
+    return list;
 }
 
 bool Notifications::start()
@@ -94,11 +126,14 @@ uint Notifications::Notify(const QString &app_name, uint replaces_id, const QStr
     const bool seenNow = !key.isEmpty() && key == m_apps->currentKey();
     if (!hints.value(u"transient"_s).toBool()) {
         m_recent.removeIf(isSame);
+        // Your own screenshots aren't something you missed.
+        card.insert(u"seen"_s, seenNow || card.value(u"key"_s) == "org.consolesession.screenshot"_L1);
         m_recent.prepend(card);
         while (m_recent.size() > MaxRecent) {
             m_recent.removeLast();
         }
         m_apps->markAttention(key);
+        Q_EMIT missedChanged();
     }
     m_cards.removeIf(isSame);
     if (!seenNow && popupAllowed(card.value(u"key"_s).toString())) {
@@ -137,16 +172,45 @@ void Notifications::openCard(uint id)
     for (const QVariant &value : std::as_const(m_cards)) {
         const QVariantMap card = value.toMap();
         if (card.value(u"id"_s).toUInt() == id) {
-            if (card.value(u"canOpen"_s).toBool()) {
-                Q_EMIT ActionInvoked(id, u"default"_s);
-            }
-            const QString key = card.value(u"key"_s).toString();
-            Q_EMIT opened();
-            m_apps->activate(key);
+            open(card);
             break;
         }
     }
     remove(id, 2);
+}
+
+void Notifications::open(const QVariantMap &card)
+{
+    const uint id = card.value(u"id"_s).toUInt();
+    if (card.value(u"canOpen"_s).toBool()) {
+        Q_EMIT ActionInvoked(id, u"default"_s);
+    }
+    Q_EMIT opened();
+    if (const QString key = card.value(u"key"_s).toString(); !key.isEmpty()) {
+        m_apps->activate(key);
+    }
+    markSeen([id](const QVariantMap &other) { return other.value(u"id"_s).toUInt() == id; });
+}
+
+void Notifications::openMissed(uint id)
+{
+    const QVariantList cards = m_recent;
+    for (const QVariant &value : cards) {
+        if (value.toMap().value(u"id"_s).toUInt() == id) {
+            open(value.toMap());
+            return;
+        }
+    }
+}
+
+void Notifications::dismissMissed(uint id)
+{
+    markSeen([id](const QVariantMap &card) { return card.value(u"id"_s).toUInt() == id; });
+}
+
+void Notifications::dismissAll()
+{
+    markSeen([](const QVariantMap &) { return true; });
 }
 
 void Notifications::dismiss(uint id)

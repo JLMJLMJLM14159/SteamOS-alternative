@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Make Bigscreen hand the Home button to our side menu, make the scroll wheel work on its home screen, and show
+"""Make Bigscreen hand the Home button to our side menu, open its options when an app is held or right-clicked, make the scroll wheel work on its home screen, and show
 favourites and open apps there instead of long lists.
 
 Usage: apply.py FOLDER   (the homescreen package's contents/ui folder)
@@ -67,6 +67,9 @@ LINK = """
     function search(typed) {
         menuLink.search(typed);
     }
+    function options(app) {
+        menuLink.options(app);
+    }
 """
 
 OPEN_NOW = """        DelegateListView {
@@ -86,6 +89,7 @@ OPEN_NOW = """        DelegateListView {
                 launcherHomeColumn.currentSection = openView
             delegate: Delegates.OpenAppDelegate {
                 app: model
+                onLongClick: menuLink.options(model.key)
                 onClicked: {
                     Bigscreen.NavigationSoundEffects.playClickedSound();
                     menuLink.switchTo(model.key);
@@ -127,6 +131,7 @@ CHANGES = {
          "            const desiredY = highest >= minY ? Math.min(parent.height / 2, highest - Kirigami.Units.gridUnit * 1.5) : parent.height / 2;\n"),
     ],
     "launcher/LauncherMenu.qml": [
+        ("        // TODO: show options\n", None, "        launcherHome.options(app.storageId);\n"),
         ("    readonly property bool scrolledDown: launcherHome.scrolledDown\n", "", "    readonly property real rowsHeight: launcherHome.rowsHeight\n\n    function search(typed) {\n        launcherHome.search(typed);\n    }\n"),
     ],
     "launcher/LauncherHome.qml": [
@@ -147,6 +152,21 @@ CHANGES = {
          "        readonly property Item firstSection: openView.currentViewDownwards\n"),
         # The first row. Added last, as it has some of the lines looked for above.
         ("        DelegateListView {\n            id: favAppsView\n", OPEN_NOW, ""),
+    ],
+    "launcher/delegates/IconDelegate.qml": [
+        ("    Keys.onPressed: (event) => {\n        if (event.isAutoRepeat){\n            return;\n        }\n",
+         "    // console-session: the same as holding\n"
+         "    TapHandler {\n"
+         "        acceptedButtons: Qt.RightButton\n"
+         "        onTapped: {\n"
+         "            if (delegate.listView && delegate.modelIndex >= 0) {\n"
+         "                delegate.listView.forceActiveFocus();\n"
+         "                delegate.listView.currentIndex = delegate.modelIndex;\n"
+         "            }\n"
+         "            delegate.longClick();\n"
+         "        }\n"
+         "    }\n\n",
+         "        if (event.key == Qt.Key_Menu) {\n            event.accepted = true;\n            delegate.longClick();\n            return;\n        }\n"),
     ],
     "launcher/delegates/FavDelegate.qml": [
         # The "Add favourites" and "All apps" tiles
@@ -176,7 +196,7 @@ def main():
     results = {}
     for name, edits in CHANGES.items():
         text = (folder / name).read_text("utf-8")
-        if any(word in text for word in ("openSideMenu", "HomeScroll", "menuLink")):
+        if any(word in text for word in ("openSideMenu", "HomeScroll", "menuLink", "console-session")):
             sys.exit(f"{name} is already changed; nothing done")
         for line, before, after in edits:
             found = re.findall(line, text) if isinstance(line, re.Pattern) else [line] * text.count(line)
